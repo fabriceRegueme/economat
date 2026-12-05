@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Gestion des stocks – Consommables</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--tx:#1d2330;--mut:#667085;--bd:#d8dce3;--acc:#1f3864;--inb:#fff9db;--ok:#0b7a3b;--okb:#d8f3e2;--wa:#9a5b00;--wab:#ffe6bd;--ko:#a4161a;--kob:#fbd0d0;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14171d;--card:#1c2029;--tx:#e8eaf0;--mut:#9aa3b2;--bd:#343b48;--acc:#7da2e8;--inb:#2b2a18;--ok:#6fdc9a;--okb:#16382a;--wa:#ffc266;--wab:#41301a;--ko:#ff8f93;--kob:#43191b;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#14171d;--card:#1c2029;--tx:#e8eaf0;--mut:#9aa3b2;--bd:#343b48;--acc:#7da2e8;--inb:#2b2a18;--ok:#6fdc9a;--okb:#16382a;--wa:#ffc266;--wab:#41301a;--ko:#ff8f93;--kob:#43191b;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.4 Arial,Helvetica,sans-serif}
+main{max-width:1800px;margin:0 auto;padding:16px}
+h1{font-size:20px;margin:0 0 4px}h2{font-size:15px;margin:0 0 8px}
+.sub{color:var(--mut);font-size:12px;margin-bottom:14px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:14px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:12px}
+.k b{display:block;font-size:20px;color:var(--acc)}.k span{color:var(--mut);font-size:12px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+input,select,button{font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--bd);border-radius:6px;padding:6px 8px}
+button{background:var(--acc);color:var(--bg);border-color:var(--acc);cursor:pointer;font-weight:bold}
+.bar input[type=search]{flex:1;min-width:180px}
+.wrap{overflow-x:auto;border:1px solid var(--bd);border-radius:8px;background:var(--card)}
+table{border-collapse:collapse;width:100%;min-width:1100px}
+th,td{padding:5px 8px;border-bottom:1px solid var(--bd);text-align:left;white-space:nowrap}
+th{background:var(--acc);color:var(--bg);font-size:12px}
+td.n,th.n{text-align:right}td.d{white-space:normal;min-width:260px;font-weight:bold}
+td input{width:100%;min-width:84px;text-align:right;background:var(--inb)}
+td input[data-k=st],td input[data-k=c],td input[data-k=m]{width:calc(8ch + 18px);min-width:0;padding:6px 6px;-moz-appearance:textfield}
+td input[data-k=st]::-webkit-inner-spin-button,td input[data-k=c]::-webkit-inner-spin-button,td input[data-k=m]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.wrap th:nth-child(n+7):nth-child(-n+9),.wrap td:nth-child(n+7):nth-child(-n+9){width:1%}
+td select{background:var(--inb);padding:6px 4px}
+.st{display:inline-block;padding:2px 8px;border-radius:10px;font-size:12px;font-weight:bold}
+.OK{background:var(--okb);color:var(--ok)}.AC{background:var(--wab);color:var(--wa)}.RU{background:var(--kob);color:var(--ko)}.NA{color:var(--mut)}
+.mv{display:grid;grid-template-columns:1fr;gap:14px;margin-top:16px}
+@media(min-width:800px){.mv{grid-template-columns:1.2fr 1fr}}
+.f{display:flex;flex-wrap:wrap;gap:8px}.f select#a{flex:1 1 100%}.f input{width:90px}
+ul{margin:8px 0 0;padding:0;list-style:none;max-height:220px;overflow:auto;font-size:13px}
+li{padding:4px 0;border-bottom:1px solid var(--bd)}
+.note{color:var(--mut);font-size:12px;margin-top:8px}
+.qg{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:10px;margin-top:10px}
+.qg.big{grid-template-columns:1fr}.qg.big .ql{padding:30px 32px;gap:34px;min-height:260px}.qg.big .ql svg{width:200px;height:200px}.qg.big .qt b{font-size:76px}.qg.big .qt strong{font-size:40px;margin:8px 0 14px}.qg.big .qt span{font-size:26px}.qg.big .qt .qp{font-size:40px}
+.ql{background:#fff;color:#111;border:1px dashed #777;border-radius:4px;padding:10px;display:flex;gap:12px;align-items:center;text-align:left;font-size:12px;break-inside:avoid}
+.ql svg{width:110px;height:110px;flex:none}.qt{min-width:0}.qt b{display:block;font-size:26px;line-height:1}.qt strong{display:block;font-size:14px;line-height:1.25;margin:4px 0 6px}.qt span{display:block;color:#444}.qt .qp{font-weight:bold;color:#111;font-size:16px;margin-top:4px}
+@media print{.qg{grid-template-columns:repeat(2,1fr)}}
+.tab{background:var(--card);color:var(--tx);border-color:var(--bd)}.tab.on{background:var(--acc);color:var(--bg);border-color:var(--acc)}
+.doc{background:#fff;color:#111;font-size:12px;border:1px solid #999;padding:16px;max-width:820px;margin:10px auto 0}
+.doc input,.doc textarea,.doc select{color:#111;background:transparent;border:0;border-radius:0;font:inherit;padding:2px 4px;width:100%;min-width:0}
+.doc textarea{resize:none;height:54px}
+.hd{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+.co{background:#a9c8ee;padding:12px;text-align:center;line-height:1.6}
+.ti{border:1px solid #111;text-align:center;font-weight:bold;padding:4px}
+.mt{margin-top:22px}.mt label{display:flex;align-items:center;gap:6px;border-bottom:1px dotted #555;padding:2px 0}.mt label span{white-space:nowrap}
+.liv{background:#eee;text-align:center;font-weight:bold;padding:8px;margin:16px 0 6px;border-top:2px dashed #111;border-bottom:2px dashed #111}
+.adr{text-align:center;color:#1f3864;margin-bottom:14px;line-height:1.5}
+.doc table{min-width:0;width:100%;border:1px solid #111}
+.doc th{background:#fff;color:#111;border:1px solid #111;font-size:11px;padding:3px}
+.doc td{white-space:normal;padding:0;border:1px solid #bbb;height:22px;color:#111}
+.doc td:nth-child(1),.doc td:nth-child(3){background:#cfe0f5}
+.doc td:nth-child(2){padding:2px 4px}.doc td:nth-child(3) input,.doc td:nth-child(4) input,.doc td:nth-child(5){text-align:right}
+.doc td:nth-child(5){padding:2px 6px}
+.doc td input{width:100%;background:transparent}
+.bot{display:grid;grid-template-columns:1.3fr 1fr;gap:16px;margin-top:6px;align-items:end}
+.cm{border:2px solid #111;padding:4px}
+.tt td{padding:3px 6px;text-align:right;height:auto}.tt td:first-child{background:#fff}
+.sg{display:grid;grid-template-columns:1fr 1fr;gap:0;margin-top:26px;border:1px solid #111}
+.sg div{text-align:center;border-right:1px solid #111}.sg div:last-child{border:0}.sg b{display:block;background:#eee;border-bottom:1px solid #111;padding:3px;font-size:11px;font-weight:normal}.sg i{display:block;height:120px}
+@media print{nav,.noprint{display:none!important}body{background:#fff}main{padding:0;max-width:none}.doc{border:0;padding:0;margin:0;max-width:none}@page{margin:10mm}}
+</style></head><body><main>
+<h1>Gestion des stocks – Consommables</h1>
+<div class="sub">Les champs sur fond jaune sont modifiables. Les données restent dans ce navigateur (sauvegarde automatique).</div>
+<nav class="bar"><button class="tab on" id="t1">Stock</button><button class="tab" id="t2">Bon de commande</button><button class="tab" id="t3">Étiquettes</button><span style="flex:1"></span><button class="tab" id="bx">Exporter les données</button><button class="tab" id="bi">Importer</button><input type="file" id="fi" accept=".json,application/json" hidden></nav>
+<div class="note noprint" id="sm" style="margin:-4px 0 10px"></div>
+<textarea id="xj" class="noprint" hidden readonly rows="6" style="width:100%;margin-bottom:10px"></textarea>
+<div id="v-stock"><div class="kpis">
+<div class="card k"><b id="k1">–</b><span>Valeur du stock HT</span></div>
+<div class="card k"><b id="k5">–</b><span>Valeur du stock TTC</span></div>
+<div class="card k"><b id="k2">–</b><span>Articles à commander / en rupture</span></div>
+<div class="card k"><b id="k3">–</b><span>Articles sans prix</span></div>
+<div class="card k"><b id="k4">–</b><span>Articles sans seuil mini</span></div>
+</div>
+<div class="bar">
+<input type="search" id="q" placeholder="Rechercher un article…">
+<label class="note" style="display:none"></label>
+<select id="fs"><option value="">Tous les fournisseurs</option></select>
+<select id="ss"><option value="">Tous les statuts</option><option value="AC">À commander</option><option value="RU">Rupture</option><option value="OK">OK</option><option value="NA">Sans seuil</option></select>
+</div>
+<div class="wrap"><table><thead><tr>
+<th>ID</th><th>Désignation</th><th>Cond.</th><th>Fournisseur</th><th class="n">Prix HT (€)</th><th class="n">TVA</th><th class="n">Stock</th><th class="n">Conso/mois</th><th class="n">Seuil mini</th><th class="n">Valeur HT</th><th class="n">Couverture (mois)</th><th>Statut</th></tr></thead>
+<tbody id="tb"></tbody><tfoot><tr><td colspan="9"><b>TOTAL STOCK</b></td><td class="n"><b id="fh">–</b></td><td colspan="2"></td></tr></tfoot></table></div>
+<div class="note">Statut : « À commander » quand le stock est inférieur ou égal au seuil mini, « Rupture » quand il est à 0. Sans seuil, le statut reste « — ».</div>
+<div class="mv">
+<div class="card"><h2>Enregistrer un mouvement</h2>
+<div class="f"><select id="a"></select>
+<select id="t"><option value="1">Entrée</option><option value="-1">Sortie</option></select>
+<input type="number" id="qt" min="1" step="1" placeholder="Quantité">
+<button id="go">Valider</button></div>
+<div class="note" id="msg"></div></div>
+<div class="card"><h2>Derniers mouvements</h2><ul id="lg"></ul></div>
+</div></div>
+<section id="v-bc" hidden>
+<div class="bar noprint"><select id="bsup"><option value="">Tous les fournisseurs</option></select><button id="bpre">Préremplir avec les articles à commander</button><button class="tab" id="bnew">Nouveau bon</button></div>
+<div class="note noprint" id="bmsg">Saisissez l’ID d’un article : la désignation et le prix se remplissent seuls. Pour imprimer ou enregistrer en PDF, utilisez l’export PDF de la page.</div>
+<div class="doc">
+<div class="hd">
+<div class="co"><b>ALDI BRIE COMTE ROBERT SARL</b><br>Parc d’Activité de la Goële<br>527, rue Clément Ader<br>77230 DAMMARTIN EN GOELE<br>T : +33 1 82 35 25 14<br>E : Assistants-vente-brie@aldi.fr</div>
+<div><div class="ti">BON DE COMMANDE</div>
+<div class="mt"><label><span>CDE N° :</span><input id="no"></label><label><span>FOURNISSEUR :</span><input id="bsf" readonly></label><label><span>DATE :</span><input id="bdate"></label></div></div>
+</div>
+<div class="liv">Adresse de livraison (de 7h30 à 12h00)<br>Service RECEPTION - A l’attention de Alexandra et Fabrice</div>
+<div class="adr">SOCIETE GENERALE DE LOGISTIQUE<br>10, rue Clément Ader - ZA Les Hauts des Prés<br>77170 BRIE COMTE ROBERT</div>
+<table><thead><tr><th style="width:8%">ID</th><th>DESIGNATION</th><th style="width:11%">QUANTITÉ</th><th style="width:13%">UNITAIRE H.T</th><th style="width:14%">TOTAL H.T</th></tr></thead><tbody id="bt"></tbody></table>
+<div class="bot"><div class="cm">Commentaire :<textarea id="bcom"></textarea></div>
+<table class="tt"><tr><td>TOTAL H.T</td><td id="bh">-</td></tr><tbody id="btv"></tbody><tr><td><b>TOTAL T.T.C</b></td><td id="bttc"><b>-</b></td></tr></table></div>
+<div class="sg"><div><b>SIGNATURE RESPONSABLE</b><i></i></div><div><b>CACHET DE L’ENTREPRISE</b><i></i></div></div>
+</div>
+</section>
+<section id="v-qr" hidden>
+<div class="bar noprint"><select id="qs"><option value="">Tous les fournisseurs</option></select><select id="qf"><option value="g">Grand format (pleine largeur)</option><option value="s">Format standard (2 par ligne)</option></select><label class="note" style="display:flex;align-items:center;gap:4px;margin:0"><input type="checkbox" id="qp"> Afficher le prix HT</label></div>
+<div class="note noprint">Une étiquette par article (ID, désignation, fournisseur, conditionnement et QR code), à imprimer et coller sur les étagères ou les cartons. Le QR code contient : ID | désignation | fournisseur. Pour imprimer ou enregistrer en PDF, utilisez l’export PDF de la page.</div>
+<div class="qg" id="qg"></div>
+</section>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+<script>
+const D=[[1,"ROULEAUX DE CAISSE (CARTON)","Carton","ROVER",24.9],[2,"PAPIER BLANC A4 (CARTON)","Carton","BS95",37.2],[3,"PAPIER FLUO ROUGE : P402N (2XA5) (CARTON)","Carton","TERRITORY"],[4,"PAPIER FLUO ROUGE : P429N (A4) (CARTON)","Carton","TERRITORY"],[5,"PAPIER FLUO ROUGE : P440N (ETIQUETTES GRAND FORMAT) (CARTON)","Carton","TERRITORY",32],[6,"PAPIER FLUO ROUGE : P441N (ETIQUETTES PETIT FORMAT) (CARTON)","Carton","TERRITORY",32],[7,"PAPIER IVOIRE : P402 (2XA5) (CARTON)","Carton","TERRITORY"],[8,"PAPIER IVOIRE : P440 (ETIQUETTES GRAND FORMAT) (CARTON)","Carton","TERRITORY",26.6],[9,"PAPIER IVOIRE : P441 (ETIQUETTES PETIT FORMAT) (CARTON)","Carton","TERRITORY",26.6],[10,"PAPIER VERT : P441NG (ETIQUETTES PETIT FORMAT) (CARTON)","Carton","TERRITORY"],
+[11,"TONER KYOCERA M 352CI TK5345K NOIR (UNITE)","Unité","ROVER",69],[12,"TONER KYOCERA M-352CI TK5345C CYAN (UNITE)","Unité","ROVER",89],[13,"TONER KYOCERA M-352CI TK5345J JAUNE (UNITE)","Unité","ROVER",89],[14,"TONER KYOCERA M-352CI TK5345M MAGENTA (UNITE)","Unité","ROVER",89],
+[15,"TONER KYOCERA M-6230 TK5270C CYAN (UNITE)","Unité","ROVER"],[16,"TONER KYOCERA M-6230 TK5270J JAUNE (UNITE)","Unité","ROVER"],[17,"TONER KYOCERA M-6230 TK5270K NOIR (UNITE)","Unité","ROVER"],[18,"TONER KYOCERA M-6230 TK5270M MAGENTA (UNITE)","Unité","ROVER"],
+[19,"TONER KYOCERA M-6235 TK5280C CYAN (UNITE)","Unité","ROVER"],[20,"TONER KYOCERA M-6235 TK5280J JAUNE (UNITE)","Unité","ROVER"],[21,"TONER KYOCERA M-6235 TK5280K NOIR (UNITE)","Unité","ROVER"],[22,"TONER KYOCERA M-6235 TK5280M MAGENTA (UNITE)","Unité","ROVER"],
+[23,"TONER KYOCERA PA 3500CX TK5370 CYAN (UNITE)","Unité","ROVER",99],[24,"TONER KYOCERA PA3500CX TK5370 NOIR (UNITE)","Unité","ROVER",95],[25,"TONER KYOCERA PA3500CX JAUNE TK5370 (UNITE)","Unité","ROVER",99],[26,"TONER KYOCERA PA3500CX TK5370 MAGENTA (UNITE)","Unité","ROVER",99],
+[27,"TONER KYOCERA TK560 CYAN (UNITE)","Unité","ROVER"],[28,"TONER KYOCERA TK560 JAUNE (UNITE)","Unité","ROVER"],[29,"TONER KYOCERA TK560 MAGENTA (UNITE)","Unité","ROVER"],[30,"TONER KYOCERA TK560 NOIR (UNITE)","Unité","ROVER"],
+[31,"CHIFFONS POUSSIERE (CARTON DE 10)","Carton","BERNARD"],[32,"CUTTER RETRACTABLE (BOITE X10)","Boîte","MAXTOR"],[33,"LAMES DE CUTTER RETRACTABLE (BOITE X10)","Boîte","MAXTOR"],[34,"LIENS EN FER POUR PRESSE (CARTON)","Carton","STRAUTMANN",23.56],[35,"LIENS EN PLASTIQUE POUR PRESSE (CARTON)","Carton","MARKETIQ",11.8],[36,"ROULEAUX ETIQUETTES IMPRIMANTES MOBILES (CARTON)","Carton","CONTACT",23.94],[37,"SACHETS FLEGS (CARTON)","Carton","EVENPLAST",40.2],[38,"PROFIL SCANNER GRAND FORMAT (UNITE)","Unité","TTP",173.85],[39,"PROFIL SCANNER PETIT FORMAT (UNITE)","Unité","TTP",186.1],
+[40,"SACS POUBELLE 400L POUR RECYCLAGE PLASTIQUE (CARTON)","Carton","KNAPZAK",26.54],[41,"SACS POUBELLE 130 L DECHETS LOURDS (CARTON)","Carton","CRISTAL HYGIENE"],[42,"SACS POUBELLE 170L POUBELLE EXTERIEURE (CARTON)","Carton","CRISTAL HYGIENE"],[43,"SACS POUBELLES 50L POUBELLE SOCIAUX + BAKE OFF (CARTON)","Carton","CRISTAL HYGIENE"],
+[44,"BOX TOUR CARTON (UNITE)","Unité","CARTONDUL",4.5],[45,"SACHET BAGUETTE (CARTON)","Carton","PAPIER METTLER",23],[46,"SACHET BRUN ANTI GRAS (LOT X500)","Lot","PAPIER METTLER",17.01],[47,"BLISTER GRAND MODELE CHOUQUETTES (CARTON)","Carton","TOUTIPACK"],[48,"PAPIER CUISSON (CARTON)","Carton",""],[49,"GANTS CLIENTS BAKE OFF (CARTON DE 100)","Carton",""],[50,"CAHIER 200 PAGES 24X32 (UNITE)","Unité","BS95"],
+[51,"MOUSSE LAVANTE - NOUVEAU MEUBLE 1L (UNITE) · réf. 250340","Unité","MAXIM"],[52,"MOUSSE LAVANTE OXYBAC - ANCIEN MEUBLE (CARTON DE 6)","Carton","BERNARD",129],[53,"LAVETTE BLEUE (CARTON DE 25)","Carton","BERNARD"],[54,"PRODUIT DE NETTOYAGE, FOUR DEBAG (UNITE)","Unité","DEBAG"],[55,"PRODUIT DE NETTOYAGE, FOUR WIESHEU (UNITE)","Unité","WIESHEU"]];
+const KEY="stock_conso_v1",$=i=>document.getElementById(i);
+const tv=()=>typeof S.tva==="number"?S.tva:0.2;
+const pv=v=>{const n=parseFloat(String(v).replace(",","."));return isNaN(n)||n<0?"":n};
+const TSEL='<td class="n"><select data-k="t"><option value="5.5">5,5 %</option><option value="10">10 %</option><option value="20">20 %</option></select></td>';
+const eur=new Intl.NumberFormat("fr-FR",{style:"currency",currency:"EUR"});
+let S={s:{},log:[]};
+try{const r=localStorage.getItem(KEY);if(r)S=JSON.parse(r)}catch(e){}
+D.forEach(d=>{if(!S.s[d[0]])S.s[d[0]]={p:d[4]??"",st:d[0]==1?1296:"",c:"",m:""}});
+D.forEach(d=>{const x=S.s[d[0]];if(![5.5,10,20].includes(x.t))x.t=20});
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+const num=v=>v===""||v==null||isNaN(+v)?null:+v;
+const pad=n=>String(n).padStart(2,"0");
+function stat(o){const m=num(o.m),s=num(o.st)??0;if(m===null)return["NA","—"];if(s<=0)return["RU","Rupture"];return s<=m?["AC","À commander"]:["OK","OK"]}
+const rows={};
+const sups=[...new Set(D.map(d=>d[3]).filter(Boolean))].sort();
+sups.forEach(s=>$("fs").add(new Option(s,s)));
+$("a").innerHTML=D.map(d=>`<option value="${d[0]}">${pad(d[0])} – ${d[1]}</option>`).join("");
+const tb=$("tb");
+D.forEach(d=>{
+ const o=S.s[d[0]],tr=document.createElement("tr");
+ tr.innerHTML=`<td>${pad(d[0])}</td><td class="d">${d[1]}</td><td>${d[2]}</td><td>${d[3]}</td>`+
+ ["p","st","c","m"].map(k=>`<td class="n"><input ${k==="p"?'inputmode="decimal"':'type="number" min="0" step="any"'} data-k="${k}" value="${o[k]}"></td>`+(k==="p"?TSEL:"")).join("")+
+ `<td class="n v"></td><td class="n cv"></td><td><span class="st"></span></td>`;
+ tb.appendChild(tr);rows[d[0]]={tr,d};tr.querySelector('[data-k="t"]').value=o.t;
+ tr.addEventListener("input",e=>{const k=e.target.dataset.k;if(!k)return;o[k]=k==="p"?pv(e.target.value):k==="t"?+e.target.value:e.target.value;calc(d[0]);kpi();bcalc();save()});
+ tr.querySelectorAll("input")[0].parentNode.after;
+});
+// ordre des colonnes : prix, stock, conso, seuil -> inputs dans cet ordre, puis valeur, couverture, statut
+function calc(id){
+ const o=S.s[id],r=rows[id].tr,p=num(o.p),s=num(o.st),c=num(o.c);
+ r.querySelector(".v").textContent=p!==null&&s!==null?eur.format(p*s):"–";
+ r.querySelector(".cv").textContent=c&&s!==null?(s/c).toFixed(1).replace(".",","):"";
+ const [k,l]=stat(o),b=r.querySelector(".st");b.className="st "+k;b.textContent=l;r.dataset.st=k;
+ filt1(id);
+}
+function kpi(){
+ let v=0,vt=0,a=0,np=0,nm=0;
+ D.forEach(d=>{const o=S.s[d[0]],p=num(o.p),s=num(o.st);if(p!==null&&s!==null){v+=p*s;vt+=p*s*(1+o.t/100)}if(p===null)np++;if(num(o.m)===null)nm++;const k=stat(o)[0];if(k=="AC"||k=="RU")a++});
+ $("k1").textContent=eur.format(v);$("k5").textContent=eur.format(vt);$("fh").textContent=eur.format(v);$("k2").textContent=a;$("k3").textContent=np;$("k4").textContent=nm;
+}
+function filt1(id){
+ const {tr,d}=rows[id],q=$("q").value.toLowerCase(),f=$("fs").value,s=$("ss").value;
+ tr.style.display=(!q||d[1].toLowerCase().includes(q))&&(!f||d[3]===f)&&(!s||tr.dataset.st===s)?"":"none";
+}
+["q","fs","ss"].forEach(i=>$(i).addEventListener("input",()=>D.forEach(d=>filt1(d[0]))));
+function logs(){
+ $("lg").innerHTML=S.log.slice(0,30).map(l=>`<li>${l.t} · <b>${l.q>0?"+":""}${l.q}</b> · ${pad(l.id)} ${rows[l.id].d[1]}</li>`).join("")||"<li>Aucun mouvement enregistré.</li>";
+}
+$("go").addEventListener("click",()=>{
+ const id=+$("a").value,q=num($("qt").value),sg=+$("t").value;
+ if(!q||q<=0){$("msg").textContent="Saisissez une quantité positive.";return}
+ const o=S.s[id],cur=num(o.st)??0;
+ if(sg<0&&q>cur){$("msg").textContent="Sortie impossible : stock actuel "+cur+".";return}
+ o.st=cur+sg*q;rows[id].tr.querySelector('[data-k="st"]').value=o.st;
+ S.log.unshift({t:new Date().toLocaleString("fr-FR",{dateStyle:"short",timeStyle:"short"}),id,q:sg*q});
+ calc(id);kpi();logs();save();$("qt").value="";$("msg").textContent="Mouvement enregistré.";
+});
+D.forEach(d=>calc(d[0]));kpi();logs();D.forEach(d=>fmtP(d[0]));
+/* ---- Bon de commande ---- */
+const BK="stock_conso_bc_v1",today=()=>new Date().toLocaleDateString("fr-FR");
+let B={no:"BRIE 000021-2026",sup:"",date:today(),com:"",l:Array.from({length:20},()=>({id:"",q:"",p:""}))};
+try{const r=localStorage.getItem(BK);if(r)B=JSON.parse(r)}catch(e){}
+const bsave=()=>{try{localStorage.setItem(BK,JSON.stringify(B))}catch(e){}};
+const dec=v=>{const n=parseFloat(String(v).replace(",","."));return isNaN(n)?null:n};
+const fm=v=>v?eur.format(v):"-";
+sups.forEach(s=>$("bsup").add(new Option(s,s)));
+const bt=$("bt"),brow=[];
+for(let i=0;i<20;i++){
+ const tr=document.createElement("tr");
+ tr.innerHTML='<td><input inputmode="numeric" data-f="id"></td><td></td><td><input inputmode="decimal" data-f="q"></td><td><input inputmode="decimal" data-f="p"></td><td></td>';
+ bt.appendChild(tr);brow.push(tr);
+ tr.addEventListener("input",e=>{const f=e.target.dataset.f;if(!f)return;const l=B.l[i];l[f]=e.target.value;
+  if(f==="id"){const o=S.s[dec(l.id)];l.p=o?String(o.p):"";tr.querySelector('[data-f="p"]').value=l.p}
+  bcalc();bsave()});
+}
+function bcalc(){
+ let ht=0;const byr={};
+ B.l.forEach((l,i)=>{const d=D.find(x=>x[0]===dec(l.id)),q=dec(l.q),p=dec(l.p),tr=brow[i];
+  tr.children[1].textContent=d?d[1]:"";
+  const t=q!==null&&p!==null?q*p:0;tr.children[4].textContent=fm(t);ht+=t;const rt=d?S.s[d[0]].t:20;byr[rt]=(byr[rt]||0)+t});
+ const rs=[5.5,10,20].filter(r=>byr[r]);let tva=0;rs.forEach(r=>{tva+=byr[r]*r/100});
+ $("bh").textContent=fm(ht);$("btv").innerHTML=rs.length?rs.map(r=>"<tr><td>T.V.A "+String(r).replace(".",",")+"%</td><td>"+fm(byr[r]*r/100)+"</td></tr>").join(""):"<tr><td>T.V.A</td><td>-</td></tr>";$("bttc").innerHTML="<b>"+fm(ht+tva)+"</b>";
+}
+function bfill(){
+ $("no").value=B.no;$("bdate").value=B.date;$("bcom").value=B.com;$("bsup").value=B.sup;$("bsf").value=B.sup;
+ B.l.forEach((l,i)=>{const n=brow[i].querySelectorAll("input");n[0].value=l.id;n[1].value=l.q;n[2].value=l.p});
+}
+$("no").addEventListener("input",e=>{B.no=e.target.value;bsave()});
+$("bdate").addEventListener("input",e=>{B.date=e.target.value;bsave()});
+$("bcom").addEventListener("input",e=>{B.com=e.target.value;bsave()});
+$("bsup").addEventListener("input",e=>{B.sup=e.target.value;$("bsf").value=B.sup;bsave()});
+$("bpre").addEventListener("click",()=>{
+ const ds=D.filter(d=>(!B.sup||d[3]===B.sup)&&["AC","RU"].includes(stat(S.s[d[0]])[0])).slice(0,20);
+ B.l.forEach(l=>{l.id=l.q=l.p=""});
+ ds.forEach((d,i)=>{const o=S.s[d[0]];Object.assign(B.l[i],{id:String(d[0]),q:String(Math.ceil(num(o.c)||1)),p:String(o.p)})});
+ bfill();bcalc();bsave();
+ $("bmsg").textContent=ds.length?ds.length+" article(s) ajouté(s) : ajustez les quantités (par défaut la conso mensuelle, ou 1).":"Aucun article à commander pour ce fournisseur (renseignez les seuils mini dans l’onglet Stock).";
+});
+$("bnew").addEventListener("click",()=>{
+ B.no=B.no.replace(/(\d+)(-\d{4})$/,(m,a,b)=>String(+a+1).padStart(a.length,"0")+b);
+ B.l.forEach(l=>{l.id=l.q=l.p=""});B.com="";B.date=today();
+ bfill();bcalc();bsave();$("bmsg").textContent="Nouveau bon créé : "+B.no;
+});
+function view(v){$("v-stock").hidden=v!=="s";$("v-bc").hidden=v!=="b";$("v-qr").hidden=v!=="q";$("t1").classList.toggle("on",v==="s");$("t2").classList.toggle("on",v==="b");$("t3").classList.toggle("on",v==="q");if(v==="q")qrender()}
+$("t1").addEventListener("click",()=>view("s"));$("t2").addEventListener("click",()=>view("b"));
+bfill();bcalc();
+/* ---- Sauvegarde : export / import ---- */
+const sm=t=>{$("sm").textContent=t};
+$("bx").addEventListener("click",async()=>{
+ const data=JSON.stringify({v:1,exporte:new Date().toISOString(),stock:S,bc:B},null,1);
+ let dl=null;try{dl=await claude.use("downloads")}catch(e){}
+ if(!dl){$("xj").hidden=false;$("xj").value=data;$("xj").focus();$("xj").select();sm("Téléchargement indisponible dans cet affichage : le texte est sélectionné, copiez-le (Ctrl+C) dans un fichier .json. Pour un vrai fichier, ouvrez la page dans un nouvel onglet via son lien.");return}
+ try{await dl.save({filename:"sauvegarde-stock-"+new Date().toISOString().slice(0,10)+".json",data});sm("Sauvegarde exportée.")}
+ catch(e){sm(e&&e.code==="declined"?"Export annulé.":"Export impossible ("+((e&&e.code)||"erreur")+").")}
+});
+$("bi").addEventListener("click",()=>$("fi").click());
+$("fi").addEventListener("change",e=>{
+ const f=e.target.files[0];e.target.value="";if(!f)return;
+ const rd=new FileReader();
+ rd.onload=()=>{
+  try{
+   const j=JSON.parse(rd.result);
+   if(!j||j.v!==1||!j.stock||!j.stock.s||!j.bc||!Array.isArray(j.bc.l))throw 0;
+   const cl=v=>v===""||v==null||isNaN(+v)?"":+v,ids=new Set(D.map(d=>d[0]));
+   D.forEach(d=>{const x=j.stock.s[d[0]]||{};Object.assign(S.s[d[0]],{p:cl(x.p),st:cl(x.st),c:cl(x.c),m:cl(x.m),t:[5.5,10,20].includes(+x.t)?+x.t:20})});
+   const lg=(Array.isArray(j.stock.log)?j.stock.log:[]).filter(l=>l&&ids.has(+l.id)&&!isNaN(+l.q)).slice(0,200).map(l=>({t:String(l.t).replace(/[<>&"']/g,"").slice(0,40),id:+l.id,q:+l.q}));
+   S.log.splice(0,S.log.length,...lg);
+   const s=v=>String(v==null?"":v).slice(0,500);
+   Object.assign(B,{no:s(j.bc.no),sup:sups.includes(j.bc.sup)?j.bc.sup:"",date:s(j.bc.date),com:s(j.bc.com)});
+   B.l.forEach((l,i)=>{const x=j.bc.l[i]||{};l.id=s(x.id);l.q=s(x.q);l.p=s(x.p)});
+   D.forEach(d=>{const o=S.s[d[0]],tr=rows[d[0]].tr;["p","st","c","m","t"].forEach(k=>{tr.querySelector('[data-k="'+k+'"]').value=o[k]});calc(d[0])});
+   kpi();logs();D.forEach(d=>fmtP(d[0]));bfill();bcalc();save();bsave();
+   sm("Données importées : stock, mouvements et bon de commande remplacés par le fichier.");
+  }catch(err){sm("Fichier non reconnu : choisissez une sauvegarde exportée depuis cette page.")}
+ };
+ rd.readAsText(f);
+});
+/* ---- Affichage des prix HT au format monétaire ---- */
+function fmtP(id,raw){const i=rows[id].tr.querySelector('[data-k="p"]'),v=S.s[id].p;i.value=v===""?"":raw?String(v).replace(".",","):eur.format(v)}
+const rid=e=>+e.target.closest("tr").children[0].textContent;
+tb.addEventListener("focusin",e=>{if(e.target.dataset.k==="p")fmtP(rid(e),true)});
+tb.addEventListener("focusout",e=>{if(e.target.dataset.k==="p")fmtP(rid(e),false)});
+/* ---- QR codes ---- */
+const qtxt=d=>(pad(d[0])+"|"+d[1]+"|"+d[3]).normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^\x20-\x7e]/g,"-");
+function qsvg(t){
+ const q=qrcode(0,"M");q.addData(t);q.make();const n=q.getModuleCount();let p="";
+ for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(q.isDark(r,c))p+="M"+(c+2)+" "+(r+2)+"h1v1h-1z";
+ return '<svg viewBox="0 0 '+(n+4)+' '+(n+4)+'" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg"><rect width="100%" height="100%" fill="#fff"/><path d="'+p+'" fill="#000"/></svg>';
+}
+function qrender(){
+ const f=$("qs").value,g=$("qg");g.className="qg"+($("qf").value==="g"?" big":"");
+ if(typeof qrcode!=="function"){g.textContent="Bibliothèque QR indisponible (chargement bloqué).";return}
+ g.innerHTML=D.filter(d=>!f||d[3]===f).map(d=>{const p=S.s[d[0]].p;return '<div class="ql">'+qsvg(qtxt(d))+'<div class="qt"><b>'+pad(d[0])+'</b><strong>'+d[1]+'</strong><span>'+(d[3]||"Fournisseur à définir")+" · "+d[2]+"</span>"+($("qp").checked&&p!==""?'<span class="qp">'+eur.format(p)+" HT</span>":"")+"</div></div>"}).join("");
+}
+sups.forEach(s=>$("qs").add(new Option(s,s)));
+$("qs").addEventListener("input",qrender);$("qp").addEventListener("input",qrender);$("qf").addEventListener("input",qrender);
+$("t3").addEventListener("click",()=>view("q"));
+calc(D[0][0]);kpi();bcalc();
+</script></main></body></html>
