@@ -365,14 +365,15 @@ const bsave=()=>{try{localStorage.setItem(BK,JSON.stringify(B))}catch(e){}};
 const dec=v=>{const n=parseFloat(String(v).replace(",","."));return isNaN(n)?null:n};
 const fm=v=>v?eur.format(v):"-";
 const pid=v=>{const m=/^\s*([tm])\s*0*(\d+)\s*$/i.exec(String(v));return m?(m[1].toLowerCase()==="t"?1000:0)+ +m[2]:dec(v)};
+const fp=v=>{const n=dec(v);return n===null?"":eur.format(n)};
 sups.forEach(s=>$("bsup").add(new Option(s,s)));
 const bt=$("bt"),brow=[];
 for(let i=0;i<20;i++){
  const tr=document.createElement("tr");
  tr.innerHTML='<td><input data-f="id"></td><td></td><td><input inputmode="decimal" data-f="q"></td><td><input inputmode="decimal" data-f="p"></td><td></td>';
  bt.appendChild(tr);brow.push(tr);
- tr.addEventListener("input",e=>{const f=e.target.dataset.f;if(!f)return;const l=B.l[i];l[f]=e.target.value;
-  if(f==="id"){const o=S.s[pid(l.id)];l.p=o?String(o.p):"";tr.querySelector('[data-f="p"]').value=l.p}
+ tr.addEventListener("input",e=>{const f=e.target.dataset.f;if(!f)return;const l=B.l[i];l[f]=f==="p"?(pv(e.target.value)===""?"":String(pv(e.target.value))):e.target.value;
+  if(f==="id"){const o=S.s[pid(l.id)];l.p=o&&o.p!==""?String(o.p):"";tr.querySelector('[data-f="p"]').value=fp(l.p)}
   bcalc();bsave()});
 }
 function bcalc(){
@@ -385,7 +386,7 @@ function bcalc(){
 }
 function bfill(){
  $("no").value=B.no;$("bdate").value=B.date;$("bcom").value=B.com;$("bsup").value=B.sup;$("bsf").value=B.sup;bsc();
- B.l.forEach((l,i)=>{const n=brow[i].querySelectorAll("input");n[0].value=l.id;n[1].value=l.q;n[2].value=l.p});
+ B.l.forEach((l,i)=>{const n=brow[i].querySelectorAll("input");n[0].value=l.id;n[1].value=l.q;n[2].value=fp(l.p)});
 }
 $("no").addEventListener("input",e=>{B.no=e.target.value;bsave()});
 $("bdate").addEventListener("input",e=>{B.date=e.target.value;bsave()});
@@ -573,6 +574,9 @@ function pdfInv(){
  pdfPages(doc);pdfSave(doc,"inventaire-"+(imode==="g"?"general":"tournant")+"-"+iday()+".pdf",imsg);
 }
 /* ---- Fiche produit ---- */
+document.addEventListener("focusin",e=>{const t=e.target;if(t.tagName==="INPUT"&&t.closest("td")&&!t.readOnly)setTimeout(()=>{try{t.select()}catch(x){}},0)});
+bt.addEventListener("focusin",e=>{if(e.target.dataset.f==="p"){const l=B.l[brow.indexOf(e.target.closest("tr"))];e.target.value=l.p===""?"":String(l.p).replace(".",",")}});
+bt.addEventListener("focusout",e=>{if(e.target.dataset.f==="p"){const l=B.l[brow.indexOf(e.target.closest("tr"))];e.target.value=fp(l.p)}});
 let fid=null;
 function bsc(){const s=B.sup;let t="";if(s){const d=D.find(x=>x[3]===s&&["n","e","t"].some(f=>S.s[x[0]].k[f]));if(d){const k=S.s[d[0]].k;t=[k.n,k.e,k.t].filter(Boolean).join(" – ")}}$("bsc").value=t;bcalc()}
 function bfr(ht){
