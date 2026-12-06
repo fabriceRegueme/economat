@@ -66,7 +66,7 @@ body.locked main>:not(#lock){display:none}body:not(.locked) #lock{display:none}#
 .tt td{padding:3px 6px;text-align:right;height:auto}.tt td:first-child{background:#fff}
 .sg{display:grid;grid-template-columns:1fr 1fr;gap:0;margin-top:26px;border:1px solid #111}
 .sg div{text-align:center;border-right:1px solid #111}.sg div:last-child{border:0}.sg b{display:block;background:#eee;border-bottom:1px solid #111;padding:3px;font-size:11px;font-weight:normal}.sg i{display:block;height:120px}
-@media print{nav,.noprint{display:none!important}body{background:#fff}main{padding:0;max-width:none}.doc{border:0;padding:0;margin:0;max-width:none}@page{margin:10mm}}
+@media print{nav,.noprint{display:none!important}body{background:#fff}main{padding:0;max-width:none}.doc{border:0;padding:0;margin:0;max-width:none}@page{margin:10mm}.wrap{overflow:visible;border:0}table{min-width:0}td input,td select{border:0;background:transparent;appearance:none;-webkit-appearance:none;padding:0}#tb td:last-child,#v-stock thead th:last-child{display:none}}
 </style></head><body><main>
 <div id="lock"><div class="card">
 <h2 id="lt">Connexion</h2>
@@ -529,42 +529,45 @@ $("iv").addEventListener("click",()=>{
 const pf=n=>{if(n===null||n===undefined||n===""||isNaN(+n))return "";const [a,b]=(+n).toFixed(2).split(".");return a.replace(/\B(?=(\d{3})+$)/g," ")+","+b+" EUR"};
 async function pdfSave(doc,name,say){
  let dl=null;try{dl=await claude.use("downloads")}catch(e){}
- if(!dl){say("Téléchargement indisponible dans cet affichage : ouvrez la page dans un nouvel onglet via son lien.");return}
+ if(!dl){say("Téléchargement de fichier indisponible dans cet affichage. Solution : ouvrez la page dans un nouvel onglet via son lien, ou utilisez le menu Exporter → PDF de la page (l’onglet affiché s’imprime sans les menus).");return}
  try{await dl.save({filename:name,data:doc.output("blob")});say("PDF exporté.")}
  catch(e){say(e&&e.code==="declined"?"Export annulé.":"Export impossible ("+((e&&e.code)||"erreur")+").")}
 }
 function pdfNew(orient,say){
  if(!(window.jspdf&&window.jspdf.jsPDF)){say("Bibliothèque PDF indisponible (chargement bloqué).");return null}
  const doc=new window.jspdf.jsPDF({orientation:orient,unit:"mm",format:"a4"});
+ if(typeof doc.autoTable!=="function"&&typeof window.jspdf.autoTable==="function")doc.autoTable=o=>window.jspdf.autoTable(doc,o);
  if(typeof doc.autoTable!=="function"){say("Bibliothèque PDF incomplète (chargement bloqué).");return null}
  return doc;
 }
 function pdfPages(doc){const n=doc.getNumberOfPages(),w=doc.internal.pageSize.getWidth(),h=doc.internal.pageSize.getHeight();doc.setFontSize(8);for(let i=1;i<=n;i++){doc.setPage(i);doc.text("Page "+i+" / "+n,w-14,h-6,{align:"right"})}}
-$("pdfs").addEventListener("click",()=>{
+$("pdfs").addEventListener("click",()=>{try{pdfStock()}catch(e){sm("Erreur PDF : "+(e&&e.message||e))}});
+function pdfStock(){
  const doc=pdfNew("landscape",sm);if(!doc)return;
  const ids=D.filter(d=>rows[d[0]].tr.style.display!=="none").map(d=>d[0]);
  if(!ids.length){sm("Aucun article à exporter avec les filtres actuels.");return}
  let tot=0;
  const body=ids.map(id=>{const d=rows[id].d,o=S.s[id],p=num(o.p),s=num(o.st),v=p!==null&&s!==null?p*s:null;if(v)tot+=v;
-  return [pad(id),d[1],d[3],o.r==="t"?"Trim.":"Mens.",pf(p),String(o.t).replace(".",",")+" %",s===null?"":s,num(o.c)??"",num(o.m)??"",pf(v),stat(o)[1]]});
+  return [pad(id),d[1],d[3],o.r==="t"?"Trim.":"Mens.",pf(p),String(o.t).replace(".",",")+" %",s===null?"":s,num(o.c)??"",num(o.m)??"",pf(v),stat(o)[1]].map(String)});
  doc.setFontSize(14);doc.text("Économat – État du stock",14,14);
  doc.setFontSize(9);doc.text("Édité le "+new Date().toLocaleDateString("fr-FR")+" – "+ids.length+" article(s) – Valeur du stock HT : "+pf(tot),14,20);
  const R={halign:"right"};
  doc.autoTable({startY:24,head:[["ID","Désignation","Fournisseur","Rythme","Prix HT","TVA","Stock","Conso/mois","Seuil mini","Valeur HT","Statut"]],body,styles:{fontSize:7.5,cellPadding:1.2},headStyles:{fillColor:[31,56,100]},columnStyles:{4:R,5:R,6:R,7:R,8:R,9:R}});
  pdfPages(doc);pdfSave(doc,"economat-stock-"+iday()+".pdf",sm);
-});
-$("pdfi").addEventListener("click",()=>{
+}
+$("pdfi").addEventListener("click",()=>{try{pdfInv()}catch(e){imsg("Erreur PDF : "+(e&&e.message||e))}});
+function pdfInv(){
  const doc=pdfNew("portrait",imsg);if(!doc)return;
  const ids=iids(),c=icnt();
  if(!ids.length){imsg("Aucun article dans la séance à exporter.");return}
  const body=ids.map(id=>{const d=rows[id].d,th=num(S.s[id].st)??0,k=num(c[id]),e=k===null?null:Math.round((k-th)*1e6)/1e6;
-  return [pad(id),d[1],d[3],fday(INV.last[id]),th,k===null?"":k,e===null?"":(e>0?"+":"")+e]});
+  return [pad(id),d[1],d[3],fday(INV.last[id]),th,k===null?"":k,e===null?"":(e>0?"+":"")+e].map(String)});
  doc.setFontSize(14);doc.text("Feuille d’inventaire "+(imode==="g"?"général":"tournant"),14,14);
  doc.setFontSize(9);doc.text("Éditée le "+new Date().toLocaleDateString("fr-FR")+" – "+ids.length+" article(s)"+($("ifs").value&&$("ifs").value!=="-"?" – Fournisseur : "+$("ifs").value:"")+(irh?" – "+(irh==="t"?"Trimestriel":"Mensuel"):""),14,20);
  const R={halign:"right"};
  doc.autoTable({startY:24,theme:"grid",head:[["ID","Désignation","Fournisseur","Dernier comptage","Stock théorique","Stock compté","Écart"]],body,styles:{fontSize:8,cellPadding:1.5,minCellHeight:9,lineColor:[150,150,150],lineWidth:0.2,textColor:[20,20,20]},headStyles:{fillColor:[31,56,100],textColor:[255,255,255],minCellHeight:8},columnStyles:{4:R,5:{halign:"right",cellWidth:24},6:{halign:"right",cellWidth:16}}});
  pdfPages(doc);pdfSave(doc,"inventaire-"+(imode==="g"?"general":"tournant")+"-"+iday()+".pdf",imsg);
-});
+}
 /* ---- Fiche produit ---- */
 let fid=null;
 function bsc(){const s=B.sup;let t="";if(s){const d=D.find(x=>x[3]===s&&["n","e","t"].some(f=>S.s[x[0]].k[f]));if(d){const k=S.s[d[0]].k;t=[k.n,k.e,k.t].filter(Boolean).join(" – ")}}$("bsc").value=t;bcalc()}
