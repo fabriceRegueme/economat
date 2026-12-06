@@ -67,7 +67,7 @@ body.locked main>:not(#lock){display:none}body:not(.locked) #lock{display:none}#
 .sg{display:grid;grid-template-columns:1fr 1fr;gap:0;margin-top:26px;border:1px solid #111}
 .sg div{text-align:center;border-right:1px solid #111}.sg div:last-child{border:0}.sg b{display:block;background:#eee;border-bottom:1px solid #111;padding:3px;font-size:11px;font-weight:normal}.sg i{display:block;height:120px}
 @media print{nav,.noprint{display:none!important}body{background:#fff}main{padding:0;max-width:none}.doc{border:0;padding:0;margin:0;max-width:none}@page{margin:10mm}}
-</style></head><body class="locked"><main>
+</style></head><body><main>
 <div id="lock"><div class="card">
 <h2 id="lt">Connexion</h2>
 <div class="note" id="ln" style="margin:0"></div>
@@ -96,7 +96,7 @@ body.locked main>:not(#lock){display:none}body:not(.locked) #lock{display:none}#
 <label class="note" style="display:none"></label>
 <select id="fs"><option value="">Tous les fournisseurs</option></select>
 <select id="ss"><option value="">Tous les statuts</option><option value="AC">À commander</option><option value="RU">Rupture</option><option value="OK">OK</option><option value="NA">Sans seuil</option></select>
-<select id="fr" hidden><option value="">Tous les rythmes</option><option value="m">Mensuel</option><option value="t">Trimestriel</option></select><span id="fb" style="display:flex;gap:4px"><button class="tab on" data-r="">Tous</button><button class="tab" data-r="m">Mensuel</button><button class="tab" data-r="t">Trimestriel</button></span>
+<select id="fr" hidden><option value="">Tous les rythmes</option><option value="m">Mensuel</option><option value="t">Trimestriel</option></select><span id="fb" style="display:flex;gap:4px"><button class="tab on" data-r="">Tous</button><button class="tab" data-r="m">Mensuel</button><button class="tab" data-r="t">Trimestriel</button></span><button class="tab" id="pdfs">Exporter en PDF</button>
 </div>
 <div class="wrap"><table><thead><tr>
 <th>ID</th><th>Désignation</th><th>Cond.</th><th>Fournisseur</th><th>Rythme</th><th class="n">Prix HT (€)</th><th class="n">TVA</th><th class="n">Stock</th><th class="n">Conso/mois</th><th class="n">Seuil mini</th><th class="n">Valeur HT</th><th class="n">Couverture (mois)</th><th>Statut</th></tr></thead>
@@ -129,11 +129,11 @@ body.locked main>:not(#lock){display:none}body:not(.locked) #lock{display:none}#
 </div>
 </section>
 <section id="v-inv" hidden>
-<div class="bar noprint"><button class="tab on" id="im1">Inventaire tournant</button><button class="tab" id="im2">Inventaire général</button></div>
+<div class="bar noprint"><button class="tab on" id="im1">Inventaire tournant</button><button class="tab" id="im2">Inventaire général</button><select id="ifs"><option value="">Tous les fournisseurs</option></select><span id="ifb" style="display:flex;gap:4px"><button class="tab on" data-r="">Tous</button><button class="tab" data-r="m">Mensuel</button><button class="tab" data-r="t">Trimestriel</button></span></div>
 <div class="kpis"><div class="card k"><b id="ik1">–</b><span>Articles comptés</span></div><div class="card k"><b id="ik2">–</b><span>Articles avec écart</span></div><div class="card k"><b id="ik3">–</b><span>Valeur des écarts HT</span></div></div>
 <div class="bar noprint" id="itc"><input type="number" id="in" min="1" value="10" style="width:80px" title="Articles par séance"><button id="ip">Proposer la séance</button><select id="ia"></select><button class="tab" id="iad">Ajouter</button></div>
 <div class="wrap"><table style="min-width:900px"><thead><tr><th>ID</th><th>Désignation</th><th>Fournisseur</th><th>Dernier comptage</th><th class="n">Stock théorique</th><th class="n">Stock compté</th><th class="n">Écart</th><th class="n">Valeur écart HT</th></tr></thead><tbody id="ib"></tbody></table></div>
-<div class="bar noprint" style="margin-top:10px"><button id="iv">Valider l’inventaire</button><button class="tab" id="ir">Vider les comptages</button><span class="note" id="imsg" style="align-self:center"></span></div>
+<div class="bar noprint" style="margin-top:10px"><button id="iv">Valider l’inventaire</button><button class="tab" id="ir">Vider les comptages</button><button class="tab" id="pdfi">Exporter en PDF</button><span class="note" id="imsg" style="align-self:center"></span></div>
 <div class="note noprint">Tournant : la séance propose les articles dont le dernier comptage est le plus ancien (jamais comptés en premier). Général : tous les articles. En validant, le stock prend la valeur comptée, l’écart est enregistré dans les mouvements et la date de comptage est mise à jour. Seuls les articles dont une quantité est saisie sont ajustés. L’onglet s’imprime comme feuille de comptage via l’export PDF.</div>
 <div class="card noprint" style="margin-top:12px"><h2>Historique des inventaires</h2><ul id="ih"></ul></div>
 </section>
@@ -143,6 +143,8 @@ body.locked main>:not(#lock){display:none}body:not(.locked) #lock{display:none}#
 <div class="qg" id="qg"></div>
 </section>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.5.31/dist/jspdf.plugin.autotable.min.js"></script>
 <script>
 const D=[[1,"ROULEAUX DE CAISSE (CARTON)","Carton","ROVER",24.9],[2,"PAPIER BLANC A4 (CARTON)","Carton","BS95",37.2],[3,"PAPIER FLUO ROUGE : P402N (2XA5) (CARTON)","Carton","TERRITORY"],[4,"PAPIER FLUO ROUGE : P429N (A4) (CARTON)","Carton","TERRITORY"],[5,"PAPIER FLUO ROUGE : P440N (ETIQUETTES GRAND FORMAT) (CARTON)","Carton","TERRITORY",32],[6,"PAPIER FLUO ROUGE : P441N (ETIQUETTES PETIT FORMAT) (CARTON)","Carton","TERRITORY",32],[7,"PAPIER IVOIRE : P402 (2XA5) (CARTON)","Carton","TERRITORY"],[8,"PAPIER IVOIRE : P440 (ETIQUETTES GRAND FORMAT) (CARTON)","Carton","TERRITORY",26.6],[9,"PAPIER IVOIRE : P441 (ETIQUETTES PETIT FORMAT) (CARTON)","Carton","TERRITORY",26.6],[10,"PAPIER VERT : P441NG (ETIQUETTES PETIT FORMAT) (CARTON)","Carton","TERRITORY"],
 [11,"TONER KYOCERA M 352CI TK5345K NOIR (UNITE)","Unité","ROVER",69],[12,"TONER KYOCERA M-352CI TK5345C CYAN (UNITE)","Unité","ROVER",89],[13,"TONER KYOCERA M-352CI TK5345J JAUNE (UNITE)","Unité","ROVER",89],[14,"TONER KYOCERA M-352CI TK5345M MAGENTA (UNITE)","Unité","ROVER",89],
@@ -446,10 +448,15 @@ const isave=()=>{try{localStorage.setItem(IK,JSON.stringify(INV))}catch(e){}};
 let imode="t",ivc=false;
 const iday=()=>new Date().toISOString().slice(0,10);
 const fday=s=>/^\d{4}-\d{2}-\d{2}$/.test(s)?s.split("-").reverse().join("/"):"jamais";
-const iids=()=>imode==="g"?D.map(d=>d[0]):INV.t.ids.filter(id=>rows[id]);
+let irh="";
+const ifl=d=>{const f=$("ifs").value;return (!f||(f==="-"?!d[3]:d[3]===f))&&(!irh||S.s[d[0]].r===irh)};
+const iids=()=>(imode==="g"?D.map(d=>d[0]):INV.t.ids).filter(id=>rows[id]&&ifl(rows[id].d));
 const icnt=()=>imode==="g"?INV.g:INV.t.c;
 const imsg=t=>{$("imsg").textContent=t};
 D.forEach(d=>$("ia").add(new Option(pad(d[0])+" – "+d[1],d[0])));
+sups.forEach(s=>$("ifs").add(new Option(s,s)));$("ifs").add(new Option("(sans fournisseur)","-"));
+$("ifs").addEventListener("input",()=>{imsg("");irender()});
+$("ifb").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;irh=b.dataset.r;$("ifb").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));imsg("");irender()});
 function irow(id){
  const tr=$("ib").querySelector('tr[data-id="'+id+'"]');if(!tr)return;
  const c=num(icnt()[id]),th=num(S.s[id].st)??0,p=num(S.s[id].p),e=c===null?null:Math.round((c-th)*1e6)/1e6;
@@ -482,7 +489,7 @@ $("ib").addEventListener("input",e=>{
 });
 $("ip").addEventListener("click",()=>{
  const n=Math.max(1,Math.floor(+$("in").value)||10);
- INV.t.ids=D.map(d=>d[0]).sort((a,b)=>(INV.last[a]||"").localeCompare(INV.last[b]||"")||a-b).slice(0,n);
+ INV.t.ids=D.filter(ifl).map(d=>d[0]).sort((a,b)=>(INV.last[a]||"").localeCompare(INV.last[b]||"")||a-b).slice(0,n);
  INV.t.c={};isave();irender();imsg(INV.t.ids.length+" article(s) proposé(s) pour cette séance.");
 });
 $("iad").addEventListener("click",()=>{
@@ -502,6 +509,46 @@ $("iv").addEventListener("click",()=>{
  if(imode==="g")INV.g={};else INV.t={ids:INV.t.ids.filter(id=>!ids.includes(id)),c:{}};
  kpi();logs();save();isave();irender();
  imsg("Inventaire validé : "+ids.length+" article(s) ajusté(s), "+ne+" écart(s).");
+});
+/* ---- Export PDF (économat et inventaire) ---- */
+const pf=n=>{if(n===null||n===undefined||n===""||isNaN(+n))return "";const [a,b]=(+n).toFixed(2).split(".");return a.replace(/\B(?=(\d{3})+$)/g," ")+","+b+" EUR"};
+async function pdfSave(doc,name,say){
+ let dl=null;try{dl=await claude.use("downloads")}catch(e){}
+ if(!dl){say("Téléchargement indisponible dans cet affichage : ouvrez la page dans un nouvel onglet via son lien.");return}
+ try{await dl.save({filename:name,data:doc.output("blob")});say("PDF exporté.")}
+ catch(e){say(e&&e.code==="declined"?"Export annulé.":"Export impossible ("+((e&&e.code)||"erreur")+").")}
+}
+function pdfNew(orient,say){
+ if(!(window.jspdf&&window.jspdf.jsPDF)){say("Bibliothèque PDF indisponible (chargement bloqué).");return null}
+ const doc=new window.jspdf.jsPDF({orientation:orient,unit:"mm",format:"a4"});
+ if(typeof doc.autoTable!=="function"){say("Bibliothèque PDF incomplète (chargement bloqué).");return null}
+ return doc;
+}
+function pdfPages(doc){const n=doc.getNumberOfPages(),w=doc.internal.pageSize.getWidth(),h=doc.internal.pageSize.getHeight();doc.setFontSize(8);for(let i=1;i<=n;i++){doc.setPage(i);doc.text("Page "+i+" / "+n,w-14,h-6,{align:"right"})}}
+$("pdfs").addEventListener("click",()=>{
+ const doc=pdfNew("landscape",sm);if(!doc)return;
+ const ids=D.filter(d=>rows[d[0]].tr.style.display!=="none").map(d=>d[0]);
+ if(!ids.length){sm("Aucun article à exporter avec les filtres actuels.");return}
+ let tot=0;
+ const body=ids.map(id=>{const d=rows[id].d,o=S.s[id],p=num(o.p),s=num(o.st),v=p!==null&&s!==null?p*s:null;if(v)tot+=v;
+  return [pad(id),d[1],d[3],o.r==="t"?"Trim.":"Mens.",pf(p),String(o.t).replace(".",",")+" %",s===null?"":s,num(o.c)??"",num(o.m)??"",pf(v),stat(o)[1]]});
+ doc.setFontSize(14);doc.text("Économat – État du stock",14,14);
+ doc.setFontSize(9);doc.text("Édité le "+new Date().toLocaleDateString("fr-FR")+" – "+ids.length+" article(s) – Valeur du stock HT : "+pf(tot),14,20);
+ const R={halign:"right"};
+ doc.autoTable({startY:24,head:[["ID","Désignation","Fournisseur","Rythme","Prix HT","TVA","Stock","Conso/mois","Seuil mini","Valeur HT","Statut"]],body,styles:{fontSize:7.5,cellPadding:1.2},headStyles:{fillColor:[31,56,100]},columnStyles:{4:R,5:R,6:R,7:R,8:R,9:R}});
+ pdfPages(doc);pdfSave(doc,"economat-stock-"+iday()+".pdf",sm);
+});
+$("pdfi").addEventListener("click",()=>{
+ const doc=pdfNew("portrait",imsg);if(!doc)return;
+ const ids=iids(),c=icnt();
+ if(!ids.length){imsg("Aucun article dans la séance à exporter.");return}
+ const body=ids.map(id=>{const d=rows[id].d,th=num(S.s[id].st)??0,k=num(c[id]),e=k===null?null:Math.round((k-th)*1e6)/1e6;
+  return [pad(id),d[1],d[3],fday(INV.last[id]),th,k===null?"":k,e===null?"":(e>0?"+":"")+e]});
+ doc.setFontSize(14);doc.text("Feuille d’inventaire "+(imode==="g"?"général":"tournant"),14,14);
+ doc.setFontSize(9);doc.text("Éditée le "+new Date().toLocaleDateString("fr-FR")+" – "+ids.length+" article(s)"+($("ifs").value&&$("ifs").value!=="-"?" – Fournisseur : "+$("ifs").value:"")+(irh?" – "+(irh==="t"?"Trimestriel":"Mensuel"):""),14,20);
+ const R={halign:"right"};
+ doc.autoTable({startY:24,theme:"grid",head:[["ID","Désignation","Fournisseur","Dernier comptage","Stock théorique","Stock compté","Écart"]],body,styles:{fontSize:8,cellPadding:1.5,minCellHeight:9,lineColor:[150,150,150],lineWidth:0.2,textColor:[20,20,20]},headStyles:{fillColor:[31,56,100],textColor:[255,255,255],minCellHeight:8},columnStyles:{4:R,5:{halign:"right",cellWidth:24},6:{halign:"right",cellWidth:16}}});
+ pdfPages(doc);pdfSave(doc,"inventaire-"+(imode==="g"?"general":"tournant")+"-"+iday()+".pdf",imsg);
 });
 /* ---- Connexion (verrou local) ---- */
 const AK="stock_conso_auth_v1",SK="stock_conso_sess";
@@ -548,5 +595,5 @@ $("blo").addEventListener("click",()=>{
  document.body.classList.add("locked");view("s");lshow();
 });
 $("fb").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;$("fr").value=b.dataset.r;$("fb").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));$("fr").dispatchEvent(new Event("input"))});
-if(sess()&&getA())unlock();else lshow();
+$("blo").hidden=true; /* connexion désactivée : accès direct à la page */
 </script></main></body></html>
