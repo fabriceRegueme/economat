@@ -66,7 +66,10 @@ body.locked main>:not(#lock){display:none}body:not(.locked) #lock{display:none}#
 .tt td{padding:3px 6px;text-align:right;height:auto}.tt td:first-child{background:#fff}
 .sg{display:grid;grid-template-columns:1fr 1fr;gap:0;margin-top:26px;border:1px solid #111}
 .sg div{text-align:center;border-right:1px solid #111}.sg div:last-child{border:0}.sg b{display:block;background:#eee;border-bottom:1px solid #111;padding:3px;font-size:11px;font-weight:normal}.sg i{display:block;height:120px}
-@media print{nav,.noprint{display:none!important}body{background:#fff}main{padding:0;max-width:none}.doc{border:0;padding:0;margin:0;max-width:none}@page{margin:10mm}.wrap{overflow:visible;border:0}table{min-width:0}td input,td select{border:0;background:transparent;appearance:none;-webkit-appearance:none;padding:0}#tb td:last-child,#v-stock thead th:last-child{display:none}}
+@media print{nav,.noprint{display:none!important}body{background:#fff}main{padding:0;max-width:none}.doc{border:0;padding:0;margin:0;max-width:none}@page{margin:10mm}.wrap{overflow:visible;border:0}table{min-width:0}td input,td select{border:0;background:transparent;appearance:none;-webkit-appearance:none;padding:0}#tb td:last-child,#v-stock thead th:last-child{display:none}.sub{display:none}.po{display:block!important}}
+@page land{size:A4 landscape;margin:10mm}
+#v-stock,#v-inv{page:land}
+.po{display:none}
 </style></head><body><main>
 <div id="lock"><div class="card">
 <h2 id="lt">Connexion</h2>
@@ -81,6 +84,7 @@ body.locked main>:not(#lock){display:none}body:not(.locked) #lock{display:none}#
 </div></div>
 <h1>Gestion des stocks – Consommables</h1>
 <div class="sub">Les champs sur fond jaune sont modifiables. Les données restent dans ce navigateur (sauvegarde automatique).</div>
+<div class="po" id="ph" style="font-weight:bold;margin:0 0 8px"></div>
 <nav class="bar"><button class="tab on" id="t1">Stock</button><button class="tab" id="t2">Bon de commande</button><button class="tab" id="t3">Étiquettes</button><button class="tab" id="t4">Inventaire</button><span style="flex:1"></span><button class="tab" id="bx">Exporter les données</button><button class="tab" id="bi">Importer</button><button class="tab" id="blo">Se déconnecter</button><input type="file" id="fi" accept=".json,application/json" hidden></nav>
 <div class="note noprint" id="sm" style="margin:-4px 0 10px"></div>
 <textarea id="xj" class="noprint" hidden readonly rows="6" style="width:100%;margin-bottom:10px"></textarea>
@@ -651,5 +655,6 @@ $("blo").addEventListener("click",()=>{
  document.body.classList.add("locked");view("s");lshow();
 });
 $("fb").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;$("fr").value=b.dataset.r;$("fb").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));$("fr").dispatchEvent(new Event("input"))});
+window.addEventListener("beforeprint",()=>{const v=!$("v-stock").hidden?"Économat – État du stock":!$("v-inv").hidden?"Feuille d’inventaire "+(imode==="g"?"général":"tournant"):"";$("ph").textContent=v?v+" – "+new Date().toLocaleDateString("fr-FR"):""});
 $("blo").hidden=true; /* connexion désactivée : accès direct à la page */
 </script></main></body></html>
