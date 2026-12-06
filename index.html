@@ -574,6 +574,11 @@ function pdfInv(){
  pdfPages(doc);pdfSave(doc,"inventaire-"+(imode==="g"?"general":"tournant")+"-"+iday()+".pdf",imsg);
 }
 /* ---- PDF du bon de commande ---- */
+bt.addEventListener("keydown",e=>{
+ if(e.key!=="Enter")return;const f=e.target.dataset.f;if(!f)return;e.preventDefault();
+ const n=brow[brow.indexOf(e.target.closest("tr"))+1];
+ if(n)n.querySelector('[data-f="'+f+'"]').focus();else e.target.blur();
+});
 function pdfBon(){
  const bm=t=>{$("bmsg").textContent=t};
  try{
