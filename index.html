@@ -96,7 +96,7 @@ body.locked main>:not(#lock){display:none}body:not(.locked) #lock{display:none}#
 <label class="note" style="display:none"></label>
 <select id="fs"><option value="">Tous les fournisseurs</option></select>
 <select id="ss"><option value="">Tous les statuts</option><option value="AC">À commander</option><option value="RU">Rupture</option><option value="OK">OK</option><option value="NA">Sans seuil</option></select>
-<select id="fr"><option value="">Tous les rythmes</option><option value="m">Mensuel</option><option value="t">Trimestriel</option></select>
+<select id="fr" hidden><option value="">Tous les rythmes</option><option value="m">Mensuel</option><option value="t">Trimestriel</option></select><span id="fb" style="display:flex;gap:4px"><button class="tab on" data-r="">Tous</button><button class="tab" data-r="m">Mensuel</button><button class="tab" data-r="t">Trimestriel</button></span>
 </div>
 <div class="wrap"><table><thead><tr>
 <th>ID</th><th>Désignation</th><th>Cond.</th><th>Fournisseur</th><th>Rythme</th><th class="n">Prix HT (€)</th><th class="n">TVA</th><th class="n">Stock</th><th class="n">Conso/mois</th><th class="n">Seuil mini</th><th class="n">Valeur HT</th><th class="n">Couverture (mois)</th><th>Statut</th></tr></thead>
@@ -280,7 +280,7 @@ D.forEach(d=>{if(!S.s[d[0]])S.s[d[0]]={p:d[4]??"",st:d[0]==1?1296:"",c:"",m:"",r
 D.forEach(d=>{const x=S.s[d[0]];if(![5.5,10,20].includes(x.t))x.t=20;if(x.r!=="t")x.r="m"});
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 const num=v=>v===""||v==null||isNaN(+v)?null:+v;
-const pad=n=>n>=1000?"T"+String(n-1000).padStart(3,"0"):String(n).padStart(2,"0");
+const pad=n=>n>=1000?"T"+String(n-1000).padStart(3,"0"):"M"+String(n).padStart(3,"0");
 function stat(o){const m=num(o.m),s=num(o.st)??0;if(m===null)return["NA","—"];if(s<=0)return["RU","Rupture"];return s<=m?["AC","À commander"]:["OK","OK"]}
 const rows={};
 const sups=[...new Set(D.map(d=>d[3]).filter(Boolean))].sort();
@@ -334,7 +334,7 @@ try{const r=localStorage.getItem(BK);if(r)B=JSON.parse(r)}catch(e){}
 const bsave=()=>{try{localStorage.setItem(BK,JSON.stringify(B))}catch(e){}};
 const dec=v=>{const n=parseFloat(String(v).replace(",","."));return isNaN(n)?null:n};
 const fm=v=>v?eur.format(v):"-";
-const pid=v=>{const m=/^\s*t\s*0*(\d+)\s*$/i.exec(String(v));return m?1000+ +m[1]:dec(v)};
+const pid=v=>{const m=/^\s*([tm])\s*0*(\d+)\s*$/i.exec(String(v));return m?(m[1].toLowerCase()==="t"?1000:0)+ +m[2]:dec(v)};
 sups.forEach(s=>$("bsup").add(new Option(s,s)));
 const bt=$("bt"),brow=[];
 for(let i=0;i<20;i++){
@@ -364,7 +364,7 @@ $("bsup").addEventListener("input",e=>{B.sup=e.target.value;$("bsf").value=B.sup
 $("bpre").addEventListener("click",()=>{
  const ds=D.filter(d=>(!B.sup||d[3]===B.sup)&&["AC","RU"].includes(stat(S.s[d[0]])[0])).slice(0,20);
  B.l.forEach(l=>{l.id=l.q=l.p=""});
- ds.forEach((d,i)=>{const o=S.s[d[0]];Object.assign(B.l[i],{id:String(d[0]),q:String(Math.ceil((num(o.c)||1)*(o.r==="t"?3:1))),p:String(o.p)})});
+ ds.forEach((d,i)=>{const o=S.s[d[0]];Object.assign(B.l[i],{id:pad(d[0]),q:String(Math.ceil((num(o.c)||1)*(o.r==="t"?3:1))),p:String(o.p)})});
  bfill();bcalc();bsave();
  $("bmsg").textContent=ds.length?ds.length+" article(s) ajouté(s) : ajustez les quantités (par défaut la conso mensuelle, multipliée par 3 pour les articles trimestriels, ou 1).":"Aucun article à commander pour ce fournisseur (renseignez les seuils mini dans l’onglet Stock).";
 });
@@ -472,5 +472,6 @@ $("blo").addEventListener("click",()=>{
  try{sessionStorage.removeItem(SK)}catch(e){}
  document.body.classList.add("locked");view("s");lshow();
 });
+$("fb").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;$("fr").value=b.dataset.r;$("fb").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));$("fr").dispatchEvent(new Event("input"))});
 if(sess()&&getA())unlock();else lshow();
 </script></main></body></html>
