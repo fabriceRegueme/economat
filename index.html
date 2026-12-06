@@ -81,7 +81,7 @@ body.locked main>:not(#lock){display:none}body:not(.locked) #lock{display:none}#
 </div></div>
 <h1>Gestion des stocks – Consommables</h1>
 <div class="sub">Les champs sur fond jaune sont modifiables. Les données restent dans ce navigateur (sauvegarde automatique).</div>
-<nav class="bar"><button class="tab on" id="t1">Stock</button><button class="tab" id="t2">Bon de commande</button><button class="tab" id="t3">Étiquettes</button><span style="flex:1"></span><button class="tab" id="bx">Exporter les données</button><button class="tab" id="bi">Importer</button><button class="tab" id="blo">Se déconnecter</button><input type="file" id="fi" accept=".json,application/json" hidden></nav>
+<nav class="bar"><button class="tab on" id="t1">Stock</button><button class="tab" id="t2">Bon de commande</button><button class="tab" id="t3">Étiquettes</button><button class="tab" id="t4">Inventaire</button><span style="flex:1"></span><button class="tab" id="bx">Exporter les données</button><button class="tab" id="bi">Importer</button><button class="tab" id="blo">Se déconnecter</button><input type="file" id="fi" accept=".json,application/json" hidden></nav>
 <div class="note noprint" id="sm" style="margin:-4px 0 10px"></div>
 <textarea id="xj" class="noprint" hidden readonly rows="6" style="width:100%;margin-bottom:10px"></textarea>
 <div id="v-stock"><div class="kpis">
@@ -127,6 +127,15 @@ body.locked main>:not(#lock){display:none}body:not(.locked) #lock{display:none}#
 <table class="tt"><tr><td>TOTAL H.T</td><td id="bh">-</td></tr><tbody id="btv"></tbody><tr><td><b>TOTAL T.T.C</b></td><td id="bttc"><b>-</b></td></tr></table></div>
 <div class="sg"><div><b>SIGNATURE RESPONSABLE</b><i></i></div><div><b>CACHET DE L’ENTREPRISE</b><i></i></div></div>
 </div>
+</section>
+<section id="v-inv" hidden>
+<div class="bar noprint"><button class="tab on" id="im1">Inventaire tournant</button><button class="tab" id="im2">Inventaire général</button></div>
+<div class="kpis"><div class="card k"><b id="ik1">–</b><span>Articles comptés</span></div><div class="card k"><b id="ik2">–</b><span>Articles avec écart</span></div><div class="card k"><b id="ik3">–</b><span>Valeur des écarts HT</span></div></div>
+<div class="bar noprint" id="itc"><input type="number" id="in" min="1" value="10" style="width:80px" title="Articles par séance"><button id="ip">Proposer la séance</button><select id="ia"></select><button class="tab" id="iad">Ajouter</button></div>
+<div class="wrap"><table style="min-width:900px"><thead><tr><th>ID</th><th>Désignation</th><th>Fournisseur</th><th>Dernier comptage</th><th class="n">Stock théorique</th><th class="n">Stock compté</th><th class="n">Écart</th><th class="n">Valeur écart HT</th></tr></thead><tbody id="ib"></tbody></table></div>
+<div class="bar noprint" style="margin-top:10px"><button id="iv">Valider l’inventaire</button><button class="tab" id="ir">Vider les comptages</button><span class="note" id="imsg" style="align-self:center"></span></div>
+<div class="note noprint">Tournant : la séance propose les articles dont le dernier comptage est le plus ancien (jamais comptés en premier). Général : tous les articles. En validant, le stock prend la valeur comptée, l’écart est enregistré dans les mouvements et la date de comptage est mise à jour. Seuls les articles dont une quantité est saisie sont ajustés. L’onglet s’imprime comme feuille de comptage via l’export PDF.</div>
+<div class="card noprint" style="margin-top:12px"><h2>Historique des inventaires</h2><ul id="ih"></ul></div>
 </section>
 <section id="v-qr" hidden>
 <div class="bar noprint"><select id="qs"><option value="">Tous les fournisseurs</option></select><select id="qf"><option value="g">Grand format (pleine largeur)</option><option value="s">Format standard (2 par ligne)</option></select><label class="note" style="display:flex;align-items:center;gap:4px;margin:0"><input type="checkbox" id="qp"> Afficher le prix HT</label></div>
@@ -373,13 +382,13 @@ $("bnew").addEventListener("click",()=>{
  B.l.forEach(l=>{l.id=l.q=l.p=""});B.com="";B.date=today();
  bfill();bcalc();bsave();$("bmsg").textContent="Nouveau bon créé : "+B.no;
 });
-function view(v){$("v-stock").hidden=v!=="s";$("v-bc").hidden=v!=="b";$("v-qr").hidden=v!=="q";$("t1").classList.toggle("on",v==="s");$("t2").classList.toggle("on",v==="b");$("t3").classList.toggle("on",v==="q");if(v==="q")qrender()}
+function view(v){$("v-stock").hidden=v!=="s";$("v-bc").hidden=v!=="b";$("v-qr").hidden=v!=="q";$("t1").classList.toggle("on",v==="s");$("t2").classList.toggle("on",v==="b");$("t3").classList.toggle("on",v==="q");$("v-inv").hidden=v!=="i";$("t4").classList.toggle("on",v==="i");if(v==="q")qrender();if(v==="i")irender()}
 $("t1").addEventListener("click",()=>view("s"));$("t2").addEventListener("click",()=>view("b"));
 bfill();bcalc();
 /* ---- Sauvegarde : export / import ---- */
 const sm=t=>{$("sm").textContent=t};
 $("bx").addEventListener("click",async()=>{
- const data=JSON.stringify({v:1,exporte:new Date().toISOString(),stock:S,bc:B},null,1);
+ const data=JSON.stringify({v:1,exporte:new Date().toISOString(),stock:S,bc:B,inv:INV},null,1);
  let dl=null;try{dl=await claude.use("downloads")}catch(e){}
  if(!dl){$("xj").hidden=false;$("xj").value=data;$("xj").focus();$("xj").select();sm("Téléchargement indisponible dans cet affichage : le texte est sélectionné, copiez-le (Ctrl+C) dans un fichier .json. Pour un vrai fichier, ouvrez la page dans un nouvel onglet via son lien.");return}
  try{await dl.save({filename:"sauvegarde-stock-"+new Date().toISOString().slice(0,10)+".json",data});sm("Sauvegarde exportée.")}
@@ -397,6 +406,7 @@ $("fi").addEventListener("change",e=>{
    D.forEach(d=>{const x=j.stock.s[d[0]]||{};Object.assign(S.s[d[0]],{p:cl(x.p),st:cl(x.st),c:cl(x.c),m:cl(x.m),t:[5.5,10,20].includes(+x.t)?+x.t:20,r:x.r==="t"||(!x.r&&d[0]>=1000)?"t":"m"})});
    const lg=(Array.isArray(j.stock.log)?j.stock.log:[]).filter(l=>l&&ids.has(+l.id)&&!isNaN(+l.q)).slice(0,200).map(l=>({t:String(l.t).replace(/[<>&"']/g,"").slice(0,40),id:+l.id,q:+l.q}));
    S.log.splice(0,S.log.length,...lg);
+   if(j.inv&&j.inv.g&&j.inv.t&&Array.isArray(j.inv.t.ids)&&j.inv.t.c&&j.inv.last&&Array.isArray(j.inv.hist)){INV=j.inv;isave()}
    const s=v=>String(v==null?"":v).slice(0,500);
    Object.assign(B,{no:s(j.bc.no),sup:sups.includes(j.bc.sup)?j.bc.sup:"",date:s(j.bc.date),com:s(j.bc.com)});
    B.l.forEach((l,i)=>{const x=j.bc.l[i]||{};l.id=s(x.id);l.q=s(x.q);l.p=s(x.p)});
@@ -428,6 +438,71 @@ sups.forEach(s=>$("qs").add(new Option(s,s)));
 $("qs").addEventListener("input",qrender);$("qp").addEventListener("input",qrender);$("qf").addEventListener("input",qrender);
 $("t3").addEventListener("click",()=>view("q"));
 calc(D[0][0]);kpi();bcalc();
+/* ---- Inventaire tournant / général ---- */
+const IK="stock_conso_inv_v1";
+let INV={g:{},t:{ids:[],c:{}},last:{},hist:[]};
+try{const r=JSON.parse(localStorage.getItem(IK));if(r&&r.g&&r.t&&Array.isArray(r.t.ids)&&r.t.c&&r.last&&Array.isArray(r.hist))INV=r}catch(e){}
+const isave=()=>{try{localStorage.setItem(IK,JSON.stringify(INV))}catch(e){}};
+let imode="t",ivc=false;
+const iday=()=>new Date().toISOString().slice(0,10);
+const fday=s=>/^\d{4}-\d{2}-\d{2}$/.test(s)?s.split("-").reverse().join("/"):"jamais";
+const iids=()=>imode==="g"?D.map(d=>d[0]):INV.t.ids.filter(id=>rows[id]);
+const icnt=()=>imode==="g"?INV.g:INV.t.c;
+const imsg=t=>{$("imsg").textContent=t};
+D.forEach(d=>$("ia").add(new Option(pad(d[0])+" – "+d[1],d[0])));
+function irow(id){
+ const tr=$("ib").querySelector('tr[data-id="'+id+'"]');if(!tr)return;
+ const c=num(icnt()[id]),th=num(S.s[id].st)??0,p=num(S.s[id].p),e=c===null?null:Math.round((c-th)*1e6)/1e6;
+ tr.querySelector(".e").textContent=e===null?"":(e>0?"+":"")+e;
+ tr.querySelector(".ev").textContent=e===null||p===null||e===0?"":eur.format(e*p);
+ tr.style.background=e?"var(--wab)":"";
+ tr.querySelector(".e").style.color=e<0?"var(--ko)":e>0?"var(--ok)":"";
+}
+function ikpi(){
+ const ids=iids(),c=icnt();let n=0,ne=0,v=0;
+ ids.forEach(id=>{const k=num(c[id]);if(k===null)return;n++;const e=k-(num(S.s[id].st)??0),p=num(S.s[id].p);if(e){ne++;if(p!==null)v+=e*p}});
+ $("ik1").textContent=n+" / "+ids.length;$("ik2").textContent=ne;$("ik3").textContent=eur.format(v);
+}
+function ihist(){
+ $("ih").innerHTML=INV.hist.slice(0,15).map(h=>"<li>"+fday(h.date)+" · "+(h.type==="g"?"Général":"Tournant")+" · "+(+h.n||0)+" article(s) · "+(+h.ne||0)+" écart(s) · "+eur.format(+h.val||0)+"</li>").join("")||"<li>Aucun inventaire validé.</li>";
+}
+function irender(){
+ const c=icnt(),ids=iids();
+ $("ib").innerHTML=ids.map(id=>{const d=rows[id].d,o=S.s[id],k=num(c[id]);return '<tr data-id="'+id+'"><td>'+pad(id)+'</td><td class="d">'+d[1]+'</td><td>'+d[3]+'</td><td>'+fday(INV.last[id])+'</td><td class="n">'+(num(o.st)??0)+'</td><td class="n"><input type="number" min="0" step="any" value="'+(k===null?"":k)+'"></td><td class="n e"></td><td class="n ev"></td></tr>'}).join("")||'<tr><td colspan="8">Aucun article dans la séance : cliquez sur « Proposer la séance ».</td></tr>';
+ ids.forEach(irow);ikpi();ihist();
+ $("im1").classList.toggle("on",imode==="t");$("im2").classList.toggle("on",imode==="g");$("itc").style.display=imode==="g"?"none":"";
+}
+$("im1").addEventListener("click",()=>{imode="t";imsg("");irender()});
+$("im2").addEventListener("click",()=>{imode="g";imsg("");irender()});
+$("t4").addEventListener("click",()=>view("i"));
+$("ib").addEventListener("input",e=>{
+ const tr=e.target.closest("tr");if(!tr||!tr.dataset.id)return;const id=+tr.dataset.id,c=icnt();
+ if(e.target.value==="")delete c[id];else c[id]=e.target.value;
+ irow(id);ikpi();isave();
+});
+$("ip").addEventListener("click",()=>{
+ const n=Math.max(1,Math.floor(+$("in").value)||10);
+ INV.t.ids=D.map(d=>d[0]).sort((a,b)=>(INV.last[a]||"").localeCompare(INV.last[b]||"")||a-b).slice(0,n);
+ INV.t.c={};isave();irender();imsg(INV.t.ids.length+" article(s) proposé(s) pour cette séance.");
+});
+$("iad").addEventListener("click",()=>{
+ const id=+$("ia").value;if(!INV.t.ids.includes(id))INV.t.ids.push(id);isave();irender();
+});
+$("ir").addEventListener("click",()=>{if(imode==="g")INV.g={};else INV.t.c={};isave();irender();imsg("Comptages vidés.")});
+$("iv").addEventListener("click",()=>{
+ const c=icnt(),ids=iids().filter(id=>num(c[id])!==null);
+ if(!ids.length){imsg("Aucune quantité comptée à valider.");return}
+ if(!ivc){ivc=true;$("iv").textContent="Confirmer : ajuster le stock ("+ids.length+" articles)";setTimeout(()=>{ivc=false;$("iv").textContent="Valider l’inventaire"},5000);return}
+ ivc=false;$("iv").textContent="Valider l’inventaire";
+ let ne=0,val=0;const d0=iday();
+ ids.forEach(id=>{const o=S.s[id],th=num(o.st)??0,ct=num(c[id]),e=Math.round((ct-th)*1e6)/1e6;
+  if(e){ne++;const p=num(o.p);if(p!==null)val+=e*p;S.log.unshift({t:new Date().toLocaleDateString("fr-FR")+" inv.",id,q:e})}
+  o.st=ct;INV.last[id]=d0;rows[id].tr.querySelector('[data-k="st"]').value=ct;calc(id)});
+ INV.hist.unshift({type:imode,date:d0,n:ids.length,ne,val:Math.round(val*100)/100});INV.hist.length=Math.min(INV.hist.length,50);
+ if(imode==="g")INV.g={};else INV.t={ids:INV.t.ids.filter(id=>!ids.includes(id)),c:{}};
+ kpi();logs();save();isave();irender();
+ imsg("Inventaire validé : "+ids.length+" article(s) ajusté(s), "+ne+" écart(s).");
+});
 /* ---- Connexion (verrou local) ---- */
 const AK="stock_conso_auth_v1",SK="stock_conso_sess";
 const hx=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");
