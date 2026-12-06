@@ -66,7 +66,7 @@ body.locked main>:not(#lock){display:none}body:not(.locked) #lock{display:none}#
 .tt td{padding:3px 6px;text-align:right;height:auto}.tt td:first-child{background:#fff}
 .sg{display:grid;grid-template-columns:1fr 1fr;gap:0;margin-top:26px;border:1px solid #111}
 .sg div{text-align:center;border-right:1px solid #111}.sg div:last-child{border:0}.sg b{display:block;background:#eee;border-bottom:1px solid #111;padding:3px;font-size:11px;font-weight:normal}.sg i{display:block;height:120px}
-@media print{nav,.noprint{display:none!important}body{background:#fff}main{padding:0;max-width:none}.doc{border:0;padding:0;margin:0;max-width:none}@page{margin:10mm}.wrap{overflow:visible;border:0}table{min-width:0}td input,td select{border:0;background:transparent;appearance:none;-webkit-appearance:none;padding:0}#tb td:last-child,#v-stock thead th:last-child{display:none}.sub{display:none}.po{display:block!important}}
+@media print{nav,.noprint{display:none!important}body{background:#fff}main{padding:0;max-width:none}.doc{border:0;padding:0;margin:0;max-width:none}@page{margin:10mm}.wrap{overflow:visible;border:0}table{min-width:0}td input,td select{border:0;background:transparent;appearance:none;-webkit-appearance:none;padding:0}#tb td:last-child,#v-stock thead th:last-child{display:none}.sub,h1{display:none}.po{display:block!important}}
 @page land{size:A4 landscape;margin:10mm}
 #v-stock,#v-inv{page:land}
 .po{display:none}
@@ -116,8 +116,8 @@ body.locked main>:not(#lock){display:none}body:not(.locked) #lock{display:none}#
 <div class="card"><h2>Derniers mouvements</h2><ul id="lg"></ul></div>
 </div></div>
 <section id="v-bc" hidden>
-<div class="bar noprint"><select id="bsup"><option value="">Tous les fournisseurs</option></select><button id="bpre">Préremplir avec les articles à commander</button><button class="tab" id="bnew">Nouveau bon</button></div>
-<div class="note noprint" id="bmsg">Saisissez l’ID d’un article : la désignation et le prix se remplissent seuls. Pour imprimer ou enregistrer en PDF, utilisez l’export PDF de la page.</div>
+<div class="bar noprint"><select id="bsup"><option value="">Tous les fournisseurs</option></select><button id="bpre">Préremplir avec les articles à commander</button><button class="tab" id="bnew">Nouveau bon</button><button class="tab" id="pdfb">Exporter en PDF</button></div>
+<div class="note noprint" id="bmsg">Saisissez l’ID d’un article (M001, T001…) : la désignation et le prix se remplissent seuls. Pour imprimer : « Exporter en PDF » (ouvrez la page dans un onglet à part si le téléchargement est indisponible), ou le menu Exporter → PDF de la page.</div>
 <div class="note noprint" id="bfr" style="margin:0 0 6px"></div>
 <div class="doc">
 <div class="hd">
@@ -573,6 +573,39 @@ function pdfInv(){
  doc.autoTable({startY:24,theme:"grid",head:[["ID","Désignation","Fournisseur","Dernier comptage","Stock théorique","Stock compté","Écart"]],body,styles:{fontSize:8,cellPadding:1.5,minCellHeight:9,lineColor:[150,150,150],lineWidth:0.2,textColor:[20,20,20]},headStyles:{fillColor:[31,56,100],textColor:[255,255,255],minCellHeight:8},columnStyles:{4:R,5:{halign:"right",cellWidth:24},6:{halign:"right",cellWidth:16}}});
  pdfPages(doc);pdfSave(doc,"inventaire-"+(imode==="g"?"general":"tournant")+"-"+iday()+".pdf",imsg);
 }
+/* ---- PDF du bon de commande ---- */
+function pdfBon(){
+ const bm=t=>{$("bmsg").textContent=t};
+ try{
+  const doc=pdfNew("portrait",bm);if(!doc)return;
+  const L=14,R=196;let ht=0;const byr={},body=[];
+  B.l.forEach(l=>{const d=D.find(x=>x[0]===pid(l.id)),q=dec(l.q),p=dec(l.p);if(!d&&q===null&&p===null)return;
+   const t=q!==null&&p!==null?q*p:0;ht+=t;const r=d?S.s[d[0]].t:20;byr[r]=(byr[r]||0)+t;
+   body.push([d?pad(d[0]):String(l.id||""),d?d[1]:"",q===null?"":String(q),p===null?"":pf(p),t?pf(t):""])});
+  while(body.length<20)body.push(["","","","",""]);
+  doc.setFillColor(169,200,238);doc.rect(L,12,92,34,"F");
+  doc.setTextColor(20);doc.setFontSize(10);doc.setFont("helvetica","bold");doc.text("ALDI BRIE COMTE ROBERT SARL",L+46,19,{align:"center"});
+  doc.setFont("helvetica","normal");doc.setFontSize(9);
+  ["Parc d’Activité de la Goële","527, rue Clément Ader","77230 DAMMARTIN EN GOELE","T : +33 1 82 35 25 14","E : Assistants-vente-brie@aldi.fr"].forEach((t,i)=>doc.text(t,L+46,25+i*5,{align:"center"}));
+  doc.setLineWidth(0.3);doc.rect(122,12,74,8);doc.setFont("helvetica","bold");doc.text("BON DE COMMANDE",159,17.5,{align:"center"});doc.setFont("helvetica","normal");
+  [["CDE N° :",B.no],["FOURNISSEUR :",B.sup],["DATE :",B.date]].forEach((x,i)=>{const y=30+i*7;doc.text(x[0],122,y);doc.text(String(x[1]||""),R,y,{align:"right"});doc.setLineDashPattern([0.6,0.8],0);doc.line(122,y+1.5,R,y+1.5);doc.setLineDashPattern([],0)});
+  doc.setFillColor(238,238,238);doc.rect(L,52,182,14,"F");doc.setFont("helvetica","bold");
+  doc.text("Adresse de livraison (de 7h30 à 12h00)",105,58,{align:"center"});doc.text("Service RECEPTION - A l’attention de Alexandra et Fabrice",105,63,{align:"center"});
+  doc.setFont("helvetica","normal");doc.setTextColor(31,56,100);
+  ["SOCIETE GENERALE DE LOGISTIQUE","10, rue Clément Ader - ZA Les Hauts des Prés","77170 BRIE COMTE ROBERT"].forEach((t,i)=>doc.text(t,105,72+i*5,{align:"center"}));doc.setTextColor(20);
+  doc.autoTable({startY:86,theme:"grid",head:[["ID","DESIGNATION","QUANTITE","UNITAIRE H.T","TOTAL H.T"]],body,styles:{fontSize:8,cellPadding:1.2,minCellHeight:5.5,lineColor:[120,120,120],lineWidth:0.2,textColor:[20,20,20]},headStyles:{fillColor:[255,255,255],textColor:[20,20,20],fontStyle:"bold"},columnStyles:{0:{cellWidth:16},2:{halign:"right",cellWidth:22},3:{halign:"right",cellWidth:30},4:{halign:"right",cellWidth:30}}});
+  let y=doc.lastAutoTable.finalY+4;if(y>225){doc.addPage();y=20}
+  doc.rect(L,y,100,26);doc.setFont("helvetica","bold");doc.text("Commentaire :",L+2,y+5);doc.setFont("helvetica","normal");doc.text(doc.splitTextToSize(B.com||"",94).slice(0,3),L+2,y+10);
+  const rs=[5.5,10,20].filter(r=>byr[r]);let tva=0;rs.forEach(r=>{tva+=byr[r]*r/100});
+  const T=[["TOTAL H.T",pf(ht)]];(rs.length?rs:[20]).forEach(r=>T.push(["T.V.A "+String(r).replace(".",",")+"%",rs.length?pf(byr[r]*r/100):""]));T.push(["TOTAL T.T.C",pf(ht+tva)]);
+  T.forEach((x,i)=>{const yy=y+i*6.5;doc.setFont("helvetica",i===T.length-1?"bold":"normal");doc.text(x[0],128,yy+5);doc.text(x[1],R,yy+5,{align:"right"});doc.line(126,yy+7,R,yy+7)});
+  let s=y+Math.max(32,T.length*6.5+6);if(s>250){doc.addPage();s=20}
+  doc.setFillColor(238,238,238);doc.rect(L,s,91,40);doc.rect(L+91,s,91,40);doc.rect(L,s,91,6,"FD");doc.rect(L+91,s,91,6,"FD");
+  doc.setFontSize(8);doc.setFont("helvetica","normal");doc.text("SIGNATURE RESPONSABLE",L+45.5,s+4,{align:"center"});doc.text("CACHET DE L’ENTREPRISE",L+136.5,s+4,{align:"center"});
+  pdfSave(doc,"bon-de-commande-"+String(B.no||"").replace(/[^\w-]+/g,"-")+".pdf",bm);
+ }catch(e){bm("Erreur PDF : "+(e&&e.message||e))}
+}
+$("pdfb").addEventListener("click",pdfBon);
 /* ---- Fiche produit ---- */
 document.addEventListener("focusin",e=>{const t=e.target;if(t.tagName==="INPUT"&&t.closest("td")&&!t.readOnly)setTimeout(()=>{try{t.select()}catch(x){}},0)});
 bt.addEventListener("focusin",e=>{if(e.target.dataset.f==="p"){const l=B.l[brow.indexOf(e.target.closest("tr"))];e.target.value=l.p===""?"":String(l.p).replace(".",",")}});
