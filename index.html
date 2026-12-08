@@ -3,10 +3,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Gestion des stocks – Consommables</title>
 <style>
-:root{--bg:#f6f7f9;--card:#fff;--tx:#1d2330;--mut:#667085;--bd:#d8dce3;--acc:#1f3864;--inb:#fff9db;--ok:#0b7a3b;--okb:#d8f3e2;--wa:#9a5b00;--wab:#ffe6bd;--ko:#a4161a;--kob:#fbd0d0;
+:root{--bg:#f6f7f9;--card:#fff;--tx:#1d2330;--mut:#667085;--bd:#d8dce3;--acc:#1f3864;--inb:#DAF2D0;--ok:#0b7a3b;--okb:#d8f3e2;--wa:#9a5b00;--wab:#ffe6bd;--ko:#a4161a;--kob:#fbd0d0;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14171d;--card:#1c2029;--tx:#e8eaf0;--mut:#9aa3b2;--bd:#343b48;--acc:#7da2e8;--inb:#2b2a18;--ok:#6fdc9a;--okb:#16382a;--wa:#ffc266;--wab:#41301a;--ko:#ff8f93;--kob:#43191b;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#14171d;--card:#1c2029;--tx:#e8eaf0;--mut:#9aa3b2;--bd:#343b48;--acc:#7da2e8;--inb:#2b2a18;--ok:#6fdc9a;--okb:#16382a;--wa:#ffc266;--wab:#41301a;--ko:#ff8f93;--kob:#43191b;color-scheme:dark}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14171d;--card:#1c2029;--tx:#e8eaf0;--mut:#9aa3b2;--bd:#343b48;--acc:#7da2e8;--inb:#25402a;--ok:#6fdc9a;--okb:#16382a;--wa:#ffc266;--wab:#41301a;--ko:#ff8f93;--kob:#43191b;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#14171d;--card:#1c2029;--tx:#e8eaf0;--mut:#9aa3b2;--bd:#343b48;--acc:#7da2e8;--inb:#25402a;--ok:#6fdc9a;--okb:#16382a;--wa:#ffc266;--wab:#41301a;--ko:#ff8f93;--kob:#43191b;color-scheme:dark}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.4 Arial,Helvetica,sans-serif}
@@ -91,7 +91,7 @@ body.locked main>:not(#lock){display:none}body:not(.locked) #lock{display:none}#
 <div id="lr" hidden><div class="note" style="margin:0 0 6px">La réinitialisation efface l’accès ET toutes les données enregistrées dans ce navigateur (stock, mouvements, bon de commande). Tapez EFFACER pour confirmer.</div><input id="lx" placeholder="EFFACER"><button id="lz" style="margin-top:6px">Tout effacer et recommencer</button></div>
 </div></div>
 <h1>Gestion des stocks – Consommables</h1>
-<div class="sub">Les champs sur fond jaune sont modifiables. Les données restent dans ce navigateur (sauvegarde automatique).</div>
+<div class="sub">Les champs sur fond vert sont modifiables. Les données restent dans ce navigateur (sauvegarde automatique).</div>
 <div class="po" id="ph" style="font-weight:bold;margin:0 0 8px"></div>
 <nav class="bar"><button class="tab on" id="t1">Stock</button><button class="tab" id="t2">Bon de commande</button><button class="tab" id="t3">Étiquettes</button><button class="tab" id="t4">Inventaire</button><span style="flex:1"></span><button class="tab" id="bx">Exporter les données</button><button class="tab" id="bi">Importer</button><button class="tab" id="blo">Se déconnecter</button><input type="file" id="fi" accept=".json,application/json" hidden></nav>
 <div class="note noprint" id="sm" style="margin:-4px 0 10px"></div>
