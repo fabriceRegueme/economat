@@ -587,12 +587,29 @@ function pdfStock(){
  const ids=D.filter(d=>rows[d[0]].tr.style.display!=="none").map(d=>d[0]);
  if(!ids.length){sm("Aucun article à exporter avec les filtres actuels.");return}
  let tot=0;const hid=document.body.classList.contains("hm"),keep=(x,i)=>!hid||![4,5,9].includes(i);
+ const pn=n=>{if(n===null||n===undefined||n===""||isNaN(+n))return "";const [a,b]=(+n).toFixed(2).split(".");return a.replace(/\B(?=(\d{3})+$)/g," ")+","+b};
  const body=ids.map(id=>{const d=rows[id].d,o=S.s[id],p=num(o.p),s=num(o.st),v=p!==null&&s!==null?p*s:null;if(v)tot+=v;
-  return [pad(id),d[1],d[3],o.r==="t"?"Trim.":"Mens.",pf(p),String(o.t).replace(".",",")+" %",s===null?"":s,num(o.c)??"",num(o.m)??"",pf(v),stat(o)[1]].filter(keep).map(String)});
- doc.setFontSize(14);doc.text("Économat – État du stock",14,14);
- doc.setFontSize(9);doc.text("Édité le "+new Date().toLocaleDateString("fr-FR")+" – "+ids.length+" article(s) – Valeur du stock HT : "+pf(tot),14,20);
- const R={halign:"right"};
- doc.autoTable({startY:24,head:[["ID","Désignation","Fournisseur","Rythme","Prix HT","TVA","Stock","Conso/mois","Seuil mini","Valeur HT","Statut"].filter(keep)],body,styles:{fontSize:7.5,cellPadding:1.2},headStyles:{fillColor:[31,56,100]},columnStyles:hid?{4:R,5:R,6:R}:{4:R,5:R,6:R,7:R,8:R,9:R}});
+  return [pad(id),d[1],d[3],o.r==="t"?"Trim.":"Mens.",pn(p),String(o.t).replace(".",",")+" %",s===null?"":s,num(o.c)??"",num(o.m)??"",pn(v),stat(o)[1]].filter(keep).map(String)});
+ const head=["ID","Désignation","Fournisseur","Rythme","Prix HT (EUR)","TVA","Stock","Conso/mois","Seuil mini","Valeur HT (EUR)","Statut"].filter(keep);
+ const foot=["","TOTAL – "+ids.length+" article(s)","","","","","","","",pn(tot),""].filter(keep);
+ const fl=[$("fs").value,$("fr").value==="m"?"Mensuel":$("fr").value==="t"?"Trimestriel":"",$("q").value].filter(Boolean);
+ doc.setFont("helvetica","bold");doc.setFontSize(15);doc.text("Économat – État du stock",14,14);
+ doc.setFont("helvetica","normal");doc.setFontSize(9);
+ doc.text("Édité le "+new Date().toLocaleDateString("fr-FR")+" – "+ids.length+" article(s) – Valeur du stock HT : "+pf(tot)+(fl.length?" – Filtres : "+fl.join(", "):""),14,20);
+ const W=[13,0,34,14,22,11,14,18,16,26,22],cs={};let j=0;
+ W.forEach((w,i)=>{if(!keep(0,i))return;const st={};if(w)st.cellWidth=w;if([3,5,10].includes(i))st.halign="center";if([4,6,7,8,9].includes(i))st.halign="right";cs[j++]=st});
+ doc.autoTable({startY:24,head:[head],body,foot:[foot],margin:{left:14,right:14,bottom:14},
+  styles:{fontSize:7.5,cellPadding:{top:1.4,bottom:1.4,left:1.5,right:1.5},valign:"middle",overflow:"linebreak"},
+  headStyles:{fillColor:[31,56,100],textColor:[255,255,255],fontStyle:"bold"},
+  footStyles:{fillColor:[217,225,242],textColor:[20,20,20],fontStyle:"bold"},
+  alternateRowStyles:{fillColor:[245,247,250]},columnStyles:cs,
+  didParseCell:h=>{
+   const al=(cs[h.column.index]||{}).halign||"left";
+   if(h.section!=="body")h.cell.styles.halign=al;
+   if(h.section==="body"&&h.column.index===head.length-1){
+    if(h.cell.raw==="Rupture"){h.cell.styles.textColor=[164,22,26];h.cell.styles.fontStyle="bold"}
+    else if(h.cell.raw==="À commander"){h.cell.styles.textColor=[154,91,0];h.cell.styles.fontStyle="bold"}
+   }}});
  pdfPages(doc);pdfSave(doc,"economat-stock-"+iday()+".pdf",sm);
 }
 $("pdfi").addEventListener("click",()=>{try{pdfInv()}catch(e){imsg("Erreur PDF : "+(e&&e.message||e))}});
