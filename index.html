@@ -168,6 +168,7 @@ body.locked main>:not(#lock){display:none}body:not(.locked) #lock{display:none}#
 <div class="bar" style="margin:0"><button id="fcap" class="tab">Appliquer le contact à tous les articles de ce fournisseur</button><button id="fcx">Fermer</button></div>
 <div class="note" id="fcm" style="margin:0"></div>
 </div></div>
+<div id="plk" class="card noprint" hidden style="position:fixed;right:14px;bottom:14px;z-index:60;max-width:300px;font-size:13px"></div>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.5.31/dist/jspdf.plugin.autotable.min.js"></script>
@@ -554,7 +555,13 @@ $("ib").addEventListener("keydown",e=>{
 const pf=n=>{if(n===null||n===undefined||n===""||isNaN(+n))return "";const [a,b]=(+n).toFixed(2).split(".");return a.replace(/\B(?=(\d{3})+$)/g," ")+","+b+" EUR"};
 async function pdfSave(doc,name,say){
  let dl=null;try{dl=await claude.use("downloads")}catch(e){}
- if(!dl){say("Téléchargement de fichier indisponible dans cet affichage. Solution : ouvrez la page dans un nouvel onglet via son lien, ou utilisez le menu Exporter → PDF de la page (l’onglet affiché s’imprime sans les menus).");return}
+ if(!dl){
+  const url=URL.createObjectURL(doc.output("blob"));let w=null;try{w=window.open(url,"_blank")}catch(e){}
+  if(w){say("PDF ouvert dans un nouvel onglet : utilisez Enregistrer ou Imprimer du lecteur PDF.");return}
+  const box=$("plk");
+  box.innerHTML='<b>PDF prêt</b><br><a href="'+url+'" target="_blank" rel="noopener">Ouvrir le PDF</a> · <a href="'+url+'" download="'+name+'">Télécharger</a> · <a href="#" id="plx">Fermer</a>';
+  box.hidden=false;$("plx").onclick=ev=>{ev.preventDefault();box.hidden=true};
+  say("Si les liens du PDF ne marchent pas : ouvrez la page dans un nouvel onglet via son lien, ou utilisez le menu Exporter → PDF de la page.");return}
  try{await dl.save({filename:name,data:doc.output("blob")});say("PDF exporté.")}
  catch(e){say(e&&e.code==="declined"?"Export annulé.":"Export impossible ("+((e&&e.code)||"erreur")+").")}
 }
