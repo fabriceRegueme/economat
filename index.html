@@ -25,13 +25,15 @@ table{border-collapse:collapse;width:100%;min-width:1100px}
 th,td{padding:5px 8px;border-bottom:1px solid var(--bd);text-align:left;white-space:nowrap}
 th{background:var(--acc);color:var(--bg);font-size:12px}
 td.n,th.n{text-align:right}td.d{white-space:normal;min-width:420px;font-weight:bold}
-#v-stock th:nth-child(4),#v-stock td:nth-child(4),#v-inv th:nth-child(3),#v-inv td:nth-child(3){width:120px;max-width:120px;white-space:normal;font-size:12px;line-height:1.2;word-break:break-word}
+#v-stock th:nth-child(5),#v-stock td:nth-child(5),#v-inv th:nth-child(3),#v-inv td:nth-child(3){width:120px;max-width:120px;white-space:normal;font-size:12px;line-height:1.2;word-break:break-word}
 td input{width:100%;min-width:84px;text-align:right;background:var(--inb)}
 td input[data-k=st],td input[data-k=c],td input[data-k=m]{width:calc(8ch + 18px);min-width:0;padding:6px 6px;-moz-appearance:textfield}
 td input[data-k=st]::-webkit-inner-spin-button,td input[data-k=c]::-webkit-inner-spin-button,td input[data-k=m]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
-.wrap th:nth-child(n+8):nth-child(-n+10),.wrap td:nth-child(n+8):nth-child(-n+10){width:1%}
+.wrap th:nth-child(n+9):nth-child(-n+11),.wrap td:nth-child(n+9):nth-child(-n+11){width:1%}
 td select{background:var(--inb);padding:6px 4px}
-body.hm #v-stock th:nth-child(6),body.hm #v-stock td:nth-child(6),body.hm #v-stock th:nth-child(7),body.hm #v-stock td:nth-child(7),body.hm #v-stock th:nth-child(11),body.hm #v-stock td:nth-child(11){display:none}
+body.hm #v-stock th:nth-child(7),body.hm #v-stock td:nth-child(7),body.hm #v-stock th:nth-child(8),body.hm #v-stock td:nth-child(8),body.hm #v-stock th:nth-child(12),body.hm #v-stock td:nth-child(12){display:none}
+body.nr #v-stock th:nth-child(3),body.nr #v-stock td:nth-child(3){display:none}
+td input[data-k=rf]{text-align:left;min-width:110px;width:140px}
 body.hm .k:has(#k5){display:none}
 #v-inv .wrap{max-height:68vh;overflow:auto}
 #v-inv thead th{position:sticky;top:0;z-index:2}
@@ -119,11 +121,11 @@ body.locked main>:not(#lock){display:none}body:not(.locked) #lock{display:none}#
 <label class="note" style="display:none"></label>
 <select id="fs"><option value="">Tous les fournisseurs</option></select><select id="fc"><option value="">Toutes les catégories</option><option>Bureautique</option><option>Réserve</option><option>Bake off</option></select>
 <select id="ss"><option value="">Tous les statuts</option><option value="AC">À commander</option><option value="RU">Rupture</option><option value="OK">OK</option><option value="NA">Sans seuil</option></select>
-<select id="fr" hidden><option value="">Tous les rythmes</option><option value="m">Mensuel</option><option value="t">Trimestriel</option></select><span id="fb" style="display:flex;gap:4px"><button class="tab on" data-r="">Tous</button><button class="tab" data-r="m">Mensuel</button><button class="tab" data-r="t">Trimestriel</button></span><button class="tab" id="pdfs">Exporter en PDF</button><button class="tab" id="bhm">Masquer prix et TVA</button>
+<select id="fr" hidden><option value="">Tous les rythmes</option><option value="m">Mensuel</option><option value="t">Trimestriel</option></select><span id="fb" style="display:flex;gap:4px"><button class="tab on" data-r="">Tous</button><button class="tab" data-r="m">Mensuel</button><button class="tab" data-r="t">Trimestriel</button></span><button class="tab" id="pdfs">Exporter en PDF</button><button class="tab" id="bhm">Masquer prix et TVA</button><button class="tab on" id="brf">Référence : Oui</button>
 </div>
 <div class="wrap"><table><thead><tr>
-<th>ID</th><th>Désignation</th><th>Cond.</th><th>Fournisseur</th><th>Rythme</th><th class="n">Prix HT (€)</th><th class="n">TVA</th><th class="n">Stock</th><th class="n">Conso/mois</th><th class="n">Seuil mini</th><th class="n">Valeur HT</th><th class="n">Couverture (mois)</th><th>Statut</th><th>Fiche</th></tr></thead>
-<tbody id="tb"></tbody><tfoot><tr><td colspan="10"><b>TOTAL (articles affichés)</b></td><td class="n"><b id="fh">–</b></td><td colspan="3"></td></tr></tfoot></table></div>
+<th>ID</th><th>Désignation</th><th>Référence</th><th>Cond.</th><th>Fournisseur</th><th>Rythme</th><th class="n">Prix HT (€)</th><th class="n">TVA</th><th class="n">Stock</th><th class="n">Conso/mois</th><th class="n">Seuil mini</th><th class="n">Valeur HT</th><th class="n">Couverture (mois)</th><th>Statut</th><th>Fiche</th></tr></thead>
+<tbody id="tb"></tbody></table></div>
 <div class="card" id="tot" style="margin-top:10px;display:flex;justify-content:space-between;align-items:center"><span>Total valeur du stock (articles affichés)</span><b id="tvs" style="font-size:20px;color:var(--acc)">–</b></div>
 <div class="note">Statut : « À commander » quand le stock est inférieur ou égal au seuil mini, « Rupture » quand il est à 0. Sans seuil, le statut reste « — ».</div>
 <div class="mv">
@@ -329,6 +331,7 @@ let S={s:{},log:[]};
 try{const r=localStorage.getItem(KEY);if(r)S=JSON.parse(r)}catch(e){}
 D.forEach(d=>{if(!S.s[d[0]])S.s[d[0]]={p:d[4]??"",st:d[0]==1?1296:"",c:"",m:"",r:d[0]>=1000?"t":"m"}});
 D.forEach(d=>{const x=S.s[d[0]];if(![5.5,10,20].includes(x.t))x.t=20;if(x.r!=="t")x.r="m";x.k=ck(x.k)});
+const REF0={};D.forEach(d=>{const m=/ · réf\. (.+)$/.exec(d[1]);if(m){d[1]=d[1].replace(m[0],"");REF0[d[0]]=m[1];const x=S.s[d[0]];if(!x.k.rf)x.k.rf=m[1]}});
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 const num=v=>v===""||v==null||isNaN(+v)?null:+v;
 const pad=n=>n>=1000?"T"+String(n-1000).padStart(3,"0"):"M"+String(n).padStart(3,"0");
@@ -341,11 +344,11 @@ $("a").innerHTML=D.map(d=>`<option value="${d[0]}">${pad(d[0])} – ${d[1]}</opt
 const tb=$("tb");
 D.forEach(d=>{
  const o=S.s[d[0]],tr=document.createElement("tr");
- tr.innerHTML=`<td>${pad(d[0])}</td><td class="d">${d[1]}</td><td>${d[2]}</td><td>${d[3]}</td><td><select data-k="r"><option value="m">Mensuel</option><option value="t">Trimestriel</option></select></td>`+
+ tr.innerHTML=`<td>${pad(d[0])}</td><td class="d">${d[1]}</td><td><input data-k="rf" value="${o.k.rf.replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;")}"></td><td>${d[2]}</td><td>${d[3]}</td><td><select data-k="r"><option value="m">Mensuel</option><option value="t">Trimestriel</option></select></td>`+
  ["p","st","c","m"].map(k=>`<td class="n"><input ${k==="p"?'inputmode="decimal"':'type="number" min="0" step="any"'} data-k="${k}" value="${o[k]}"></td>`+(k==="p"?TSEL:"")).join("")+
  `<td class="n v"></td><td class="n cv"></td><td><span class="st"></span></td><td><button class="tab" data-fiche>Fiche</button></td>`;
  tb.appendChild(tr);rows[d[0]]={tr,d};tr.dataset.id=d[0];tr.querySelector('[data-k="t"]').value=o.t;tr.querySelector('[data-k="r"]').value=o.r;
- tr.addEventListener("input",e=>{const k=e.target.dataset.k;if(!k)return;o[k]=k==="p"?pv(e.target.value):k==="t"?+e.target.value:e.target.value;calc(d[0]);kpi();bcalc();save()});
+ tr.addEventListener("input",e=>{const k=e.target.dataset.k;if(!k)return;if(k==="rf"){o.k.rf=e.target.value.slice(0,300);save();return}o[k]=k==="p"?pv(e.target.value):k==="t"?+e.target.value:e.target.value;calc(d[0]);kpi();bcalc();save()});
  tr.querySelectorAll("input")[0].parentNode.after;
 });
 // ordre des colonnes : prix, stock, conso, seuil -> inputs dans cet ordre, puis valeur, couverture, statut
@@ -359,7 +362,7 @@ function calc(id){
 function kpi(){
  let v=0,vt=0,a=0,np=0,nm=0;
  D.forEach(d=>{if(rows[d[0]].tr.style.display==="none")return;const o=S.s[d[0]],p=num(o.p),s=num(o.st);if(p!==null&&s!==null){v+=p*s;vt+=p*s*(1+o.t/100)}if(p===null)np++;if(num(o.m)===null)nm++;const k=stat(o)[0];if(k=="AC"||k=="RU")a++});
- $("k1").textContent=eur.format(v);$("k5").textContent=eur.format(vt);$("fh").textContent=eur.format(v);$("tvs").textContent=eur.format(v);$("k2").textContent=a;$("k3").textContent=np;$("k4").textContent=nm;
+ $("k1").textContent=eur.format(v);$("k5").textContent=eur.format(vt);$("tvs").textContent=eur.format(v);$("k2").textContent=a;$("k3").textContent=np;$("k4").textContent=nm;
 }
 function filt1(id){
  const {tr,d}=rows[id],q=$("q").value.toLowerCase(),f=$("fs").value,s=$("ss").value,rr=$("fr").value,cc=$("fc").value;
@@ -454,7 +457,7 @@ $("fi").addEventListener("change",e=>{
    const s=v=>String(v==null?"":v).slice(0,500);
    Object.assign(B,{no:s(j.bc.no),sup:sups.includes(j.bc.sup)?j.bc.sup:"",date:s(j.bc.date),com:s(j.bc.com)});
    B.l.forEach((l,i)=>{const x=j.bc.l[i]||{};l.id=s(x.id);l.q=s(x.q);l.p=s(x.p)});
-   D.forEach(d=>{const o=S.s[d[0]],tr=rows[d[0]].tr;["p","st","c","m","t","r"].forEach(k=>{tr.querySelector('[data-k="'+k+'"]').value=o[k]});calc(d[0])});
+   D.forEach(d=>{const o=S.s[d[0]],tr=rows[d[0]].tr;if(!o.k.rf&&REF0[d[0]])o.k.rf=REF0[d[0]];tr.querySelector('[data-k="rf"]').value=o.k.rf;["p","st","c","m","t","r"].forEach(k=>{tr.querySelector('[data-k="'+k+'"]').value=o[k]});calc(d[0])});
    kpi();logs();D.forEach(d=>fmtP(d[0]));bfill();bcalc();save();bsave();
    sm("Données importées : stock, mouvements et bon de commande remplacés par le fichier.");
   }catch(err){sm("Fichier non reconnu : choisissez une sauvegarde exportée depuis cette page.")}
@@ -556,6 +559,9 @@ $("iv").addEventListener("click",()=>{
 function hmSet(on){document.body.classList.toggle("hm",on);$("bhm").classList.toggle("on",on);$("bhm").textContent=on?"Afficher prix et TVA":"Masquer prix et TVA";try{localStorage.setItem("stock_conso_hm",on?"1":"0")}catch(e){}}
 $("bhm").addEventListener("click",()=>hmSet(!document.body.classList.contains("hm")));
 try{if(localStorage.getItem("stock_conso_hm")==="1")hmSet(true)}catch(e){}
+function nrSet(on){document.body.classList.toggle("nr",!on);$("brf").textContent="Référence : "+(on?"Oui":"Non");$("brf").classList.toggle("on",on);try{localStorage.setItem("stock_conso_ref",on?"1":"0")}catch(e){}}
+$("brf").addEventListener("click",()=>nrSet(document.body.classList.contains("nr")));
+try{nrSet(localStorage.getItem("stock_conso_ref")!=="0")}catch(e){nrSet(true)}
 /* ---- Ergonomie inventaire ---- */
 $("pdfi2").addEventListener("click",()=>$("pdfi").click());
 $("inc").addEventListener("input",irender);
@@ -596,18 +602,18 @@ function pdfStock(){
  const doc=pdfNew("landscape",sm);if(!doc)return;
  const ids=D.filter(d=>rows[d[0]].tr.style.display!=="none").map(d=>d[0]);
  if(!ids.length){sm("Aucun article à exporter avec les filtres actuels.");return}
- let tot=0;const hid=document.body.classList.contains("hm"),keep=(x,i)=>!hid||![4,5,9].includes(i);
+ let tot=0;const hid=document.body.classList.contains("hm"),nr=document.body.classList.contains("nr"),keep=(x,i)=>(!hid||![5,6,10].includes(i))&&(!nr||i!==2);
  const pn=n=>{if(n===null||n===undefined||n===""||isNaN(+n))return "";const [a,b]=(+n).toFixed(2).split(".");return a.replace(/\B(?=(\d{3})+$)/g," ")+","+b};
  const body=ids.map(id=>{const d=rows[id].d,o=S.s[id],p=num(o.p),s=num(o.st),v=p!==null&&s!==null?p*s:null;if(v)tot+=v;
-  return [pad(id),d[1],d[3],o.r==="t"?"Trim.":"Mens.",pn(p),String(o.t).replace(".",",")+" %",s===null?"":s,num(o.c)??"",num(o.m)??"",pn(v),stat(o)[1]].filter(keep).map(String)});
- const head=["ID","Désignation","Fournisseur","Rythme","Prix HT (EUR)","TVA","Stock","Conso/mois","Seuil mini","Valeur HT (EUR)","Statut"].filter(keep);
- const foot=["","TOTAL – "+ids.length+" article(s)","","","","","","","",pn(tot),""].filter(keep);
+  return [pad(id),d[1],o.k.rf,d[3],o.r==="t"?"Trim.":"Mens.",pn(p),String(o.t).replace(".",",")+" %",s===null?"":s,num(o.c)??"",num(o.m)??"",pn(v),stat(o)[1]].filter(keep).map(String)});
+ const head=["ID","Désignation","Réf.","Fournisseur","Rythme","Prix HT (EUR)","TVA","Stock","Conso/mois","Seuil mini","Valeur HT (EUR)","Statut"].filter(keep);
+ const foot=["","TOTAL – "+ids.length+" article(s)","","","","","","","","",pn(tot),""].filter(keep);
  const fl=[$("fc").value,$("fs").value,$("fr").value==="m"?"Mensuel":$("fr").value==="t"?"Trimestriel":"",$("q").value].filter(Boolean);
  doc.setFont("helvetica","bold");doc.setFontSize(15);doc.text("Économat – État du stock",14,14);
  doc.setFont("helvetica","normal");doc.setFontSize(9);
  doc.text("Édité le "+new Date().toLocaleDateString("fr-FR")+" – "+ids.length+" article(s) – Valeur du stock HT : "+pf(tot)+(fl.length?" – Filtres : "+fl.join(", "):""),14,20);
- const W=[13,0,34,14,22,11,14,18,16,26,22],cs={};let j=0;
- W.forEach((w,i)=>{if(!keep(0,i))return;const st={};if(w)st.cellWidth=w;if([3,5,10].includes(i))st.halign="center";if([4,6,7,8,9].includes(i))st.halign="right";cs[j++]=st});
+ const W=[13,0,20,34,14,22,11,14,18,16,26,22],cs={};let j=0;
+ W.forEach((w,i)=>{if(!keep(0,i))return;const st={};if(w)st.cellWidth=w;if([4,6,11].includes(i))st.halign="center";if([5,7,8,9,10].includes(i))st.halign="right";cs[j++]=st});
  doc.autoTable({startY:24,head:[head],body,foot:[foot],margin:{left:14,right:14,bottom:14},
   styles:{fontSize:7.5,cellPadding:{top:1.4,bottom:1.4,left:1.5,right:1.5},valign:"middle",overflow:"linebreak"},
   headStyles:{fillColor:[31,56,100],textColor:[255,255,255],fontStyle:"bold"},
@@ -716,7 +722,7 @@ const fclose=()=>{$("fch").hidden=true;fid=null};
 tb.addEventListener("click",e=>{if(e.target.dataset.fiche!==undefined)fopen(rid(e))});
 $("fch").addEventListener("input",e=>{
  const f={fcn:"n",fce:"e",fct:"t",fcd:"dl",fcr:"rf",fcnt:"nt",fcf:"fr"}[e.target.id];if(!f||fid===null)return;
- S.s[fid].k[f]=e.target.value.slice(0,300);save();flinks();bsc();
+ S.s[fid].k[f]=e.target.value.slice(0,300);if(f==="rf")rows[fid].tr.querySelector('[data-k="rf"]').value=S.s[fid].k.rf;save();flinks();bsc();
 });
 $("fcx").addEventListener("click",fclose);
 $("fch").addEventListener("click",e=>{if(e.target===$("fch"))fclose()});
