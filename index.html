@@ -614,15 +614,29 @@ function pdfStock(){
 }
 $("pdfi").addEventListener("click",()=>{try{pdfInv()}catch(e){imsg("Erreur PDF : "+(e&&e.message||e))}});
 function pdfInv(){
- const doc=pdfNew("portrait",imsg);if(!doc)return;
+ const doc=pdfNew("landscape",imsg);if(!doc)return;
  const ids=iids(),c=icnt();
  if(!ids.length){imsg("Aucun article dans la séance à exporter.");return}
  const body=ids.map(id=>{const d=rows[id].d,th=num(S.s[id].st)??0,k=num(c[id]),e=k===null?null:Math.round((k-th)*1e6)/1e6;
-  return [pad(id),d[1],d[3],fday(INV.last[id]),th,k===null?"":k,e===null?"":(e>0?"+":"")+e].map(String)});
- doc.setFontSize(14);doc.text("Feuille d’inventaire "+(imode==="g"?"général":"tournant"),14,14);
- doc.setFontSize(9);doc.text("Éditée le "+new Date().toLocaleDateString("fr-FR")+" – "+ids.length+" article(s)"+($("ifs").value&&$("ifs").value!=="-"?" – Fournisseur : "+$("ifs").value:"")+(irh?" – "+(irh==="t"?"Trimestriel":"Mensuel"):""),14,20);
- const R={halign:"right"};
- doc.autoTable({startY:24,theme:"grid",head:[["ID","Désignation","Fournisseur","Dernier comptage","Stock théorique","Stock compté","Écart"]],body,styles:{fontSize:8,cellPadding:1.5,minCellHeight:9,lineColor:[150,150,150],lineWidth:0.2,textColor:[20,20,20]},headStyles:{fillColor:[31,56,100],textColor:[255,255,255],minCellHeight:8},columnStyles:{4:R,5:{halign:"right",cellWidth:24},6:{halign:"right",cellWidth:16}}});
+  return [pad(id),d[1],d[3],fday(INV.last[id]),th,k===null?"":k,e===null?"":(e>0?"+":"")+e,""].map(String)});
+ const fs=$("ifs").value,fl=[imode==="g"?"Inventaire général":"Inventaire tournant",fs&&fs!=="-"?"Fournisseur : "+fs:fs==="-"?"Sans fournisseur":"",irh?(irh==="t"?"Trimestriel":"Mensuel"):""].filter(Boolean);
+ doc.setFont("helvetica","bold");doc.setFontSize(15);doc.text("Feuille d’inventaire "+(imode==="g"?"général":"tournant"),14,14);
+ doc.setFont("helvetica","normal");doc.setFontSize(9);
+ doc.text("Éditée le "+new Date().toLocaleDateString("fr-FR")+" – "+ids.length+" article(s)"+(fl.length>1?" – "+fl.slice(1).join(" – "):""),14,20);
+ const cs={0:{cellWidth:15},2:{cellWidth:40},3:{cellWidth:24,halign:"center"},4:{cellWidth:22,halign:"center"},5:{cellWidth:28,halign:"center"},6:{cellWidth:18,halign:"center"},7:{cellWidth:45}};
+ doc.autoTable({startY:24,theme:"grid",head:[["ID","Désignation","Fournisseur","Dernier comptage","Stock théorique","Stock compté","Écart","Observations"]],body,
+  margin:{left:14,right:14,bottom:14},
+  styles:{fontSize:8,cellPadding:{top:1.5,bottom:1.5,left:2,right:2},minCellHeight:9,valign:"middle",lineColor:[170,170,170],lineWidth:0.2,textColor:[20,20,20],overflow:"linebreak"},
+  headStyles:{fillColor:[31,56,100],textColor:[255,255,255],fontStyle:"bold",halign:"center",minCellHeight:9},
+  alternateRowStyles:{fillColor:[247,248,251]},columnStyles:cs,
+  didParseCell:h=>{
+   if(h.section==="body"&&h.column.index===1)h.cell.styles.fontStyle="bold";
+   if(h.section==="body"&&h.column.index===3&&h.cell.raw==="jamais")h.cell.styles.textColor=[130,130,130];
+   if(h.section==="body"&&h.column.index===6){const t=String(h.cell.raw);if(t[0]==="-"){h.cell.styles.textColor=[164,22,26];h.cell.styles.fontStyle="bold"}else if(t[0]==="+"){h.cell.styles.textColor=[11,122,59];h.cell.styles.fontStyle="bold"}}
+  }});
+ let y=doc.lastAutoTable.finalY+8;if(y>170){doc.addPage();y=20}
+ doc.setFontSize(9);doc.setLineWidth(0.3);
+ [["Compté par :",14,80],["Date :",100,60],["Visa du responsable :",166,117]].forEach(x=>{doc.rect(x[1],y,x[2]>100?117:x[2]-6,24);doc.text(x[0],x[1]+2,y+5)});
  pdfPages(doc);pdfSave(doc,"inventaire-"+(imode==="g"?"general":"tournant")+"-"+iday()+".pdf",imsg);
 }
 /* ---- PDF du bon de commande ---- */
