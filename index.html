@@ -40,6 +40,15 @@ body.hm .k:has(#k5){display:none}
 #v-inv td input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 #v-inv .e{font-weight:bold}
 #iact{position:sticky;bottom:0;background:var(--bg);padding:10px 0;margin-top:8px;border-top:1px solid var(--bd);z-index:3}
+#v-inv .seg{display:inline-flex}#v-inv .seg button{border-radius:0;margin-left:-1px}#v-inv .seg button:first-child{border-radius:6px 0 0 6px;margin-left:0}#v-inv .seg button:last-child{border-radius:0 6px 6px 0}
+#v-inv .kpis{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:10px}#v-inv .k{padding:8px 14px;display:flex;align-items:baseline;gap:10px;justify-content:space-between}#v-inv .k b{font-size:20px}
+#v-inv .wrap{border-radius:8px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+#v-inv thead th{box-shadow:0 1px 0 var(--bd)}
+#v-inv tbody tr:nth-child(even){background:rgba(120,130,150,.07)}#v-inv tbody tr:hover{outline:1px solid var(--acc);outline-offset:-1px}
+#v-inv td:first-child{color:var(--mut);font-size:12px;white-space:nowrap}
+#v-inv td input:focus{outline:2px solid var(--acc);background:var(--card)}
+#v-inv td.e:empty::before,#v-inv td.ev:empty::before{content:"–";color:var(--mut);font-weight:normal}
+#ipg{width:180px;height:10px;accent-color:var(--acc)}
 .st{display:inline-block;padding:2px 8px;border-radius:10px;font-size:12px;font-weight:bold}
 .OK{background:var(--okb);color:var(--ok)}.AC{background:var(--wab);color:var(--wa)}.RU{background:var(--kob);color:var(--ko)}.NA{color:var(--mut)}
 .mv{display:grid;grid-template-columns:1fr;gap:14px;margin-top:16px}
@@ -145,11 +154,11 @@ body.locked main>:not(#lock){display:none}body:not(.locked) #lock{display:none}#
 </div>
 </section>
 <section id="v-inv" hidden>
-<div class="bar noprint"><button class="tab on" id="im1">Inventaire tournant</button><button class="tab" id="im2">Inventaire général</button><select id="ifs"><option value="">Tous les fournisseurs</option></select><select id="ifc"><option value="">Toutes les catégories</option><option>Bureautique</option><option>Réserve</option><option>Bake off</option></select><span id="ifb" style="display:flex;gap:4px"><button class="tab on" data-r="">Tous</button><button class="tab" data-r="m">Mensuel</button><button class="tab" data-r="t">Trimestriel</button></span><label class="note" style="display:flex;align-items:center;gap:4px;margin:0"><input type="checkbox" id="inc"> Non comptés seulement</label><span style="flex:1"></span><button class="tab" id="pdfi2">Exporter en PDF</button></div>
+<div class="bar noprint"><span class="seg"><button class="tab on" id="im1">Inventaire tournant</button><button class="tab" id="im2">Inventaire général</button></span><select id="ifs"><option value="">Tous les fournisseurs</option></select><select id="ifc"><option value="">Toutes les catégories</option><option>Bureautique</option><option>Réserve</option><option>Bake off</option></select><span id="ifb" class="seg"><button class="tab on" data-r="">Tous</button><button class="tab" data-r="m">Mensuel</button><button class="tab" data-r="t">Trimestriel</button></span><label class="note" style="display:flex;align-items:center;gap:4px;margin:0"><input type="checkbox" id="inc"> Non comptés seulement</label><span style="flex:1"></span><button class="tab" id="pdfi2">Exporter en PDF</button></div>
 <div class="kpis"><div class="card k"><b id="ik1">–</b><span>Articles comptés</span></div><div class="card k"><b id="ik2">–</b><span>Articles avec écart</span></div><div class="card k"><b id="ik3">–</b><span>Valeur des écarts HT</span></div></div>
 <div class="bar noprint" id="itc"><input type="number" id="in" min="1" value="10" style="width:80px" title="Articles par séance"><button id="ip">Proposer la séance</button><select id="ia"></select><button class="tab" id="iad">Ajouter</button></div>
 <div class="wrap"><table style="min-width:900px"><thead><tr><th>ID</th><th>Désignation</th><th>Fournisseur</th><th>Dernier comptage</th><th class="n">Stock théorique</th><th class="n">Stock compté</th><th class="n">Écart</th><th class="n">Valeur écart HT</th></tr></thead><tbody id="ib"></tbody></table></div>
-<div class="bar noprint" id="iact"><button id="iv">Valider l’inventaire</button><button class="tab" id="ith">Tout = théorique</button><button class="tab" id="ir">Vider les comptages</button><button class="tab" id="pdfi">Exporter en PDF</button><progress id="ipg" max="1" value="0" style="width:120px"></progress><span class="note" id="imsg" style="margin:0"></span></div>
+<div class="bar noprint" id="iact"><button id="iv">Valider l’inventaire</button><button class="tab" id="ith">Tout = théorique</button><button class="tab" id="ir">Vider les comptages</button><button class="tab" id="pdfi">Exporter en PDF</button><progress id="ipg" max="1" value="0"></progress><span class="note" id="ipt" style="margin:0;font-weight:bold"></span><span class="note" id="imsg" style="margin:0"></span></div>
 <div class="note noprint">Tournant : la séance propose les articles dont le dernier comptage est le plus ancien (jamais comptés en premier). Général : tous les articles. En validant, le stock prend la valeur comptée, l’écart est enregistré dans les mouvements et la date de comptage est mise à jour. Seuls les articles dont une quantité est saisie sont ajustés. L’onglet s’imprime comme feuille de comptage via l’export PDF.</div>
 <div class="card noprint" style="margin-top:12px"><h2>Historique des inventaires</h2><ul id="ih"></ul></div>
 </section>
@@ -501,14 +510,14 @@ function irow(id){
 function ikpi(){
  const ids=iids(),c=icnt();let n=0,ne=0,v=0;
  ids.forEach(id=>{const k=num(c[id]);if(k===null)return;n++;const e=k-(num(S.s[id].st)??0),p=num(S.s[id].p);if(e){ne++;if(p!==null)v+=e*p}});
- $("ik1").textContent=n+" / "+ids.length;$("ipg").max=ids.length||1;$("ipg").value=n;$("ik2").textContent=ne;$("ik3").textContent=eur.format(v);
+ $("ik1").textContent=n+" / "+ids.length;$("ipg").max=ids.length||1;$("ipg").value=n;$("ipt").textContent=n+" / "+ids.length+" comptés";$("ik2").textContent=ne;$("ik3").textContent=eur.format(v);
 }
 function ihist(){
  $("ih").innerHTML=INV.hist.slice(0,15).map(h=>"<li>"+fday(h.date)+" · "+(h.type==="g"?"Général":"Tournant")+" · "+(+h.n||0)+" article(s) · "+(+h.ne||0)+" écart(s) · "+eur.format(+h.val||0)+"</li>").join("")||"<li>Aucun inventaire validé.</li>";
 }
 function irender(){
  const c=icnt(),ids=iids().filter(id=>!$("inc").checked||num(icnt()[id])===null);
- $("ib").innerHTML=ids.map(id=>{const d=rows[id].d,o=S.s[id],k=num(c[id]);return '<tr data-id="'+id+'"><td>'+pad(id)+'</td><td class="d">'+d[1]+'</td><td>'+d[3]+'</td><td>'+fday(INV.last[id])+'</td><td class="n">'+(num(o.st)??0)+'</td><td class="n"><input type="number" min="0" step="any" value="'+(k===null?"":k)+'"></td><td class="n e"></td><td class="n ev"></td></tr>'}).join("")||'<tr><td colspan="8">Aucun article dans la séance : cliquez sur « Proposer la séance ».</td></tr>';
+ $("ib").innerHTML=ids.map(id=>{const d=rows[id].d,o=S.s[id],k=num(c[id]);return '<tr data-id="'+id+'"><td>'+pad(id)+'</td><td class="d">'+d[1]+'</td><td>'+d[3]+'</td><td>'+fday(INV.last[id])+'</td><td class="n">'+(num(o.st)??0)+'</td><td class="n"><input type="number" min="0" step="any" placeholder="–" value="'+(k===null?"":k)+'"></td><td class="n e"></td><td class="n ev"></td></tr>'}).join("")||'<tr><td colspan="8">Aucun article dans la séance : cliquez sur « Proposer la séance ».</td></tr>';
  ids.forEach(irow);ikpi();ihist();
  $("im1").classList.toggle("on",imode==="t");$("im2").classList.toggle("on",imode==="g");$("itc").style.display=imode==="g"?"none":"";
 }
