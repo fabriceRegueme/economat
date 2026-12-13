@@ -41,7 +41,7 @@ td select{background:var(--inb);padding:6px 4px}
 .mbi.chk::before{content:"✓";position:absolute;left:9px;color:var(--acc);font-weight:bold}
 .mbd hr{border:0;border-top:1px solid var(--bd);margin:4px 0}
 .mbl{padding:4px 14px;font-size:11px;color:var(--mut);text-transform:uppercase}
-#pdfs,#pdfi,#pdfi2,#pdfb,#bnew,#bpre,#bhm,#brf,#ith,#ir,#fb,#t2,#t3{display:none!important}
+#pdfs,#pdfi,#pdfi2,#pdfb,#bnew,#bpre,#bhm,#brf,#ith,#ir,#fb,#t2,#t3,#iv,#v-inv .seg,#v-inv label:has(#inc){display:none!important}
 body.hm #v-stock th:nth-child(7),body.hm #v-stock td:nth-child(7),body.hm #v-stock th:nth-child(8),body.hm #v-stock td:nth-child(8),body.hm #v-stock th:nth-child(12),body.hm #v-stock td:nth-child(12){display:none}
 body.nr #v-stock th:nth-child(3),body.nr #v-stock td:nth-child(3){display:none}
 td input[data-k=rf]{text-align:left;min-width:110px;width:140px}
@@ -130,6 +130,19 @@ body.locked main>:not(#lock){display:none}body:not(.locked) #lock{display:none}#
 <button class="mbi" data-rythme="">Tous</button>
 <button class="mbi" data-rythme="m">Mensuel</button>
 <button class="mbi" data-rythme="t">Trimestriel</button></div></div>
+<div class="mbn"><button class="mbt">Inventaire</button><div class="mbd" role="menu" hidden>
+<div class="mbl">Type d’inventaire</div>
+<button class="mbi" data-imode="t">Inventaire tournant</button>
+<button class="mbi" data-imode="g">Inventaire général</button><hr>
+<div class="mbl">Rythme des articles</div>
+<button class="mbi" data-irh="">Tous</button>
+<button class="mbi" data-irh="m">Mensuel</button>
+<button class="mbi" data-irh="t">Trimestriel</button><hr>
+<button class="mbi" data-chk="inc">Non comptés seulement</button><hr>
+<button class="mbi" data-go="i|ip">Proposer une séance</button>
+<button class="mbi" data-go="i|ith">Marquer tout comme conforme (compté = théorique)</button>
+<button class="mbi" data-go="i|ir">Vider les comptages</button>
+<button class="mbi" data-go="i|iv">Valider l’inventaire…</button></div></div>
 <div class="mbn"><button class="mbt">Affichage</button><div class="mbd" role="menu" hidden>
 <button class="mbi" data-tab="s">Stock</button>
 <button class="mbi" data-tab="b">Bon de commande</button>
@@ -591,7 +604,7 @@ $("ir").addEventListener("click",()=>{if(imode==="g")INV.g={};else INV.t.c={};is
 $("iv").addEventListener("click",()=>{
  const c=icnt(),ids=iids().filter(id=>num(c[id])!==null);
  if(!ids.length){imsg("Aucune quantité comptée à valider.");return}
- if(!ivc){ivc=true;$("iv").textContent="Confirmer : ajuster le stock ("+ids.length+" articles)";imsg("Cliquez à nouveau sur « Valider l’inventaire » dans les 5 secondes pour confirmer l’ajustement du stock.");setTimeout(()=>{ivc=false;$("iv").textContent="Valider l’inventaire"},5000);return}
+ if(!ivc){const b=$("plk");b.innerHTML='<b>Ajuster le stock ?</b><br>'+ids.length+' article(s) compté(s) vont remplacer le stock théorique.<br><a href="#" id="plc">Confirmer</a> · <a href="#" id="plx">Annuler</a>';b.hidden=false;$("plc").onclick=ev=>{ev.preventDefault();b.hidden=true;ivc=true;$("iv").click()};$("plx").onclick=ev=>{ev.preventDefault();b.hidden=true};return}
  ivc=false;$("iv").textContent="Valider l’inventaire";
  let ne=0,val=0;const d0=iday();
  ids.forEach(id=>{const o=S.s[id],th=num(o.st)??0,ct=num(c[id]),e=Math.round((ct-th)*1e6)/1e6;
@@ -617,6 +630,9 @@ function mstate(){
  const cur=!$("v-stock").hidden?"s":!$("v-bc").hidden?"b":!$("v-qr").hidden?"q":"i";
  mbar.querySelectorAll("[data-tab]").forEach(b=>b.classList.toggle("chk",b.dataset.tab===cur));
  const rr=($("fb").querySelector("button.on")||{dataset:{r:""}}).dataset.r;
+ mbar.querySelectorAll("[data-imode]").forEach(b=>b.classList.toggle("chk",b.dataset.imode===imode));
+ mbar.querySelectorAll("[data-irh]").forEach(b=>b.classList.toggle("chk",b.dataset.irh===irh));
+ mbar.querySelector('[data-chk="inc"]').classList.toggle("chk",$("inc").checked);
  mbar.querySelectorAll("[data-rythme]").forEach(b=>b.classList.toggle("chk",b.dataset.rythme===rr));
  mbar.querySelector('[data-chk="ref"]').classList.toggle("chk",!document.body.classList.contains("nr"));
  mbar.querySelector('[data-chk="px"]').classList.toggle("chk",!document.body.classList.contains("hm"));
@@ -628,6 +644,9 @@ mbar.addEventListener("click",e=>{
  if(!it)return;
  mclose();
  if(it.dataset.tab)view(it.dataset.tab);
+ if(it.dataset.imode){view("i");$(it.dataset.imode==="t"?"im1":"im2").click()}
+ if(it.dataset.irh!==undefined){view("i");$("ifb").querySelector('[data-r="'+it.dataset.irh+'"]').click()}
+ if(it.dataset.chk==="inc"){view("i");$("inc").click()}
  if(it.dataset.rythme!==undefined){view("s");const rb=$("fb").querySelector('[data-r="'+it.dataset.rythme+'"]');if(rb)rb.click()}
  if(it.dataset.print){
   view(it.dataset.print);printed=false;try{window.print()}catch(x){}
