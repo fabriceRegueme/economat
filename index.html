@@ -31,6 +31,17 @@ td input[data-k=st],td input[data-k=c],td input[data-k=m]{width:calc(8ch + 18px)
 td input[data-k=st]::-webkit-inner-spin-button,td input[data-k=c]::-webkit-inner-spin-button,td input[data-k=m]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 .wrap th:nth-child(n+9):nth-child(-n+11),.wrap td:nth-child(n+9):nth-child(-n+11){width:1%}
 td select{background:var(--inb);padding:6px 4px}
+#menubar{display:flex;gap:2px;background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:2px 4px;margin:0 0 10px;position:sticky;top:0;z-index:40}
+.mbn{position:relative}
+.mbt{background:none;color:var(--tx);border:0;padding:6px 12px;font-weight:normal;border-radius:6px}
+.mbt:hover,.mbt.on{background:var(--bg);color:var(--tx)}
+.mbd{position:absolute;left:0;top:100%;min-width:300px;background:var(--card);border:1px solid var(--bd);border-radius:8px;box-shadow:0 6px 20px rgba(0,0,0,.18);padding:4px;z-index:50}
+.mbi{display:block;width:100%;text-align:left;background:none;color:var(--tx);border:0;padding:6px 14px 6px 28px;font-weight:normal;position:relative;border-radius:4px;white-space:nowrap}
+.mbi:hover{background:var(--bg)}
+.mbi.chk::before{content:"✓";position:absolute;left:9px;color:var(--acc);font-weight:bold}
+.mbd hr{border:0;border-top:1px solid var(--bd);margin:4px 0}
+.mbl{padding:4px 14px;font-size:11px;color:var(--mut);text-transform:uppercase}
+#pdfs,#pdfi,#pdfi2,#pdfb,#bnew,#bpre,#bhm,#brf,#ith,#ir,#fb,#t2,#t3{display:none!important}
 body.hm #v-stock th:nth-child(7),body.hm #v-stock td:nth-child(7),body.hm #v-stock th:nth-child(8),body.hm #v-stock td:nth-child(8),body.hm #v-stock th:nth-child(12),body.hm #v-stock td:nth-child(12){display:none}
 body.nr #v-stock th:nth-child(3),body.nr #v-stock td:nth-child(3){display:none}
 td input[data-k=rf]{text-align:left;min-width:110px;width:140px}
@@ -103,10 +114,46 @@ body.locked main>:not(#lock){display:none}body:not(.locked) #lock{display:none}#
 <button class="ll" id="lf">Mot de passe oublié ?</button>
 <div id="lr" hidden><div class="note" style="margin:0 0 6px">La réinitialisation efface l’accès ET toutes les données enregistrées dans ce navigateur (stock, mouvements, bon de commande). Tapez EFFACER pour confirmer.</div><input id="lx" placeholder="EFFACER"><button id="lz" style="margin-top:6px">Tout effacer et recommencer</button></div>
 </div></div>
+<div id="menubar" class="noprint" role="menubar">
+<div class="mbn"><button class="mbt">Fichier</button><div class="mbd" role="menu" hidden>
+<button class="mbi" data-go="b|bnew">Nouveau bon de commande</button><hr>
+<button class="mbi" data-go="|bx">Exporter les données (sauvegarde)…</button>
+<button class="mbi" data-go="|bi">Importer des données…</button></div></div>
+<div class="mbn"><button class="mbt">Édition</button><div class="mbd" role="menu" hidden>
+<button class="mbi" data-go="b|bpre">Préremplir le bon avec les articles à commander</button><hr>
+<button class="mbi" data-go="i|ip">Proposer une séance d’inventaire</button>
+<button class="mbi" data-go="i|ith">Marquer tout comme conforme (compté = théorique)</button>
+<button class="mbi" data-go="i|ir">Vider les comptages</button>
+<button class="mbi" data-go="i|iv">Valider l’inventaire</button></div></div>
+<div class="mbn"><button class="mbt">Stock</button><div class="mbd" role="menu" hidden>
+<div class="mbl">Rythme des articles</div>
+<button class="mbi" data-rythme="">Tous</button>
+<button class="mbi" data-rythme="m">Mensuel</button>
+<button class="mbi" data-rythme="t">Trimestriel</button></div></div>
+<div class="mbn"><button class="mbt">Affichage</button><div class="mbd" role="menu" hidden>
+<button class="mbi" data-tab="s">Stock</button>
+<button class="mbi" data-tab="b">Bon de commande</button>
+<button class="mbi" data-tab="q">Étiquettes</button>
+<button class="mbi" data-tab="i">Inventaire</button><hr>
+<button class="mbi" data-chk="ref" data-go="s|brf">Afficher la référence</button>
+<button class="mbi" data-chk="px" data-go="s|bhm">Afficher prix et TVA</button></div></div>
+<div class="mbn"><button class="mbt">Imprimer</button><div class="mbd" role="menu" hidden>
+<div class="mbl">Imprimer</div>
+<button class="mbi" data-print="s">État du stock</button>
+<button class="mbi" data-print="i">Feuille d’inventaire</button>
+<button class="mbi" data-print="b">Bon de commande</button>
+<button class="mbi" data-print="q">Étiquettes</button><hr>
+<div class="mbl">Exporter en PDF</div>
+<button class="mbi" data-go="s|pdfs">État du stock</button>
+<button class="mbi" data-go="i|pdfi">Feuille d’inventaire</button>
+<button class="mbi" data-go="b|pdfb">Bon de commande</button></div></div>
+<div class="mbn"><button class="mbt">Aide</button><div class="mbd" role="menu" hidden>
+<button class="mbi" data-help="1">Raccourcis et conseils</button></div></div>
+</div>
 <h1>Gestion des stocks – Consommables</h1>
 <div class="sub">Les champs sur fond vert sont modifiables. Les données restent dans ce navigateur (sauvegarde automatique).</div>
 <div class="po" id="ph" style="font-weight:bold;margin:0 0 8px"></div>
-<nav class="bar"><button class="tab on" id="t1">Stock</button><button class="tab" id="t2">Bon de commande</button><button class="tab" id="t3">Étiquettes</button><button class="tab" id="t4">Inventaire</button><span style="flex:1"></span><button class="tab" id="bx">Exporter les données</button><button class="tab" id="bi">Importer</button><button class="tab" id="blo">Se déconnecter</button><input type="file" id="fi" accept=".json,application/json" hidden></nav>
+<nav class="bar"><button class="tab on" id="t1">Stock</button><button class="tab" id="t2">Bon de commande</button><button class="tab" id="t3">Étiquettes</button><button class="tab" id="t4">Inventaire</button><span style="flex:1"></span><button class="tab" id="bx" hidden>Exporter les données</button><button class="tab" id="bi" hidden>Importer</button><button class="tab" id="blo">Se déconnecter</button><input type="file" id="fi" accept=".json,application/json" hidden></nav>
 <div class="note noprint" id="sm" style="margin:-4px 0 10px"></div>
 <textarea id="xj" class="noprint" hidden readonly rows="6" style="width:100%;margin-bottom:10px"></textarea>
 <div id="v-stock"><div class="kpis">
@@ -544,7 +591,7 @@ $("ir").addEventListener("click",()=>{if(imode==="g")INV.g={};else INV.t.c={};is
 $("iv").addEventListener("click",()=>{
  const c=icnt(),ids=iids().filter(id=>num(c[id])!==null);
  if(!ids.length){imsg("Aucune quantité comptée à valider.");return}
- if(!ivc){ivc=true;$("iv").textContent="Confirmer : ajuster le stock ("+ids.length+" articles)";setTimeout(()=>{ivc=false;$("iv").textContent="Valider l’inventaire"},5000);return}
+ if(!ivc){ivc=true;$("iv").textContent="Confirmer : ajuster le stock ("+ids.length+" articles)";imsg("Cliquez à nouveau sur « Valider l’inventaire » dans les 5 secondes pour confirmer l’ajustement du stock.");setTimeout(()=>{ivc=false;$("iv").textContent="Valider l’inventaire"},5000);return}
  ivc=false;$("iv").textContent="Valider l’inventaire";
  let ne=0,val=0;const d0=iday();
  ids.forEach(id=>{const o=S.s[id],th=num(o.st)??0,ct=num(c[id]),e=Math.round((ct-th)*1e6)/1e6;
@@ -562,6 +609,36 @@ try{if(localStorage.getItem("stock_conso_hm")==="1")hmSet(true)}catch(e){}
 function nrSet(on){document.body.classList.toggle("nr",!on);$("brf").textContent="Référence : "+(on?"Oui":"Non");$("brf").classList.toggle("on",on);try{localStorage.setItem("stock_conso_ref",on?"1":"0")}catch(e){}}
 $("brf").addEventListener("click",()=>nrSet(document.body.classList.contains("nr")));
 try{nrSet(localStorage.getItem("stock_conso_ref")!=="0")}catch(e){nrSet(true)}
+/* ---- Barre de menus ---- */
+const mbar=$("menubar");
+let printed=false;window.addEventListener("beforeprint",()=>{printed=true});
+function mclose(){mbar.querySelectorAll(".mbd").forEach(d=>d.hidden=true);mbar.querySelectorAll(".mbt").forEach(b=>b.classList.remove("on"))}
+function mstate(){
+ const cur=!$("v-stock").hidden?"s":!$("v-bc").hidden?"b":!$("v-qr").hidden?"q":"i";
+ mbar.querySelectorAll("[data-tab]").forEach(b=>b.classList.toggle("chk",b.dataset.tab===cur));
+ const rr=($("fb").querySelector("button.on")||{dataset:{r:""}}).dataset.r;
+ mbar.querySelectorAll("[data-rythme]").forEach(b=>b.classList.toggle("chk",b.dataset.rythme===rr));
+ mbar.querySelector('[data-chk="ref"]').classList.toggle("chk",!document.body.classList.contains("nr"));
+ mbar.querySelector('[data-chk="px"]').classList.toggle("chk",!document.body.classList.contains("hm"));
+}
+function mopen(t){mclose();mstate();t.nextElementSibling.hidden=false;t.classList.add("on")}
+mbar.addEventListener("click",e=>{
+ const t=e.target.closest(".mbt"),it=e.target.closest(".mbi");
+ if(t){if(t.classList.contains("on"))mclose();else mopen(t);return}
+ if(!it)return;
+ mclose();
+ if(it.dataset.tab)view(it.dataset.tab);
+ if(it.dataset.rythme!==undefined){view("s");const rb=$("fb").querySelector('[data-r="'+it.dataset.rythme+'"]');if(rb)rb.click()}
+ if(it.dataset.print){
+  view(it.dataset.print);printed=false;try{window.print()}catch(x){}
+  setTimeout(()=>{if(printed)return;const b=$("plk");b.innerHTML='<b>Impression directe indisponible ici</b><br>Utilisez le menu <b>Imprimer → Exporter en PDF</b>, puis imprimez le PDF. Ou ouvrez la page dans un onglet à part avec son lien.<br><a href="#" id="plx">Fermer</a>';b.hidden=false;$("plx").onclick=ev=>{ev.preventDefault();b.hidden=true}},700);
+ }
+ if(it.dataset.go){const [tab,id]=it.dataset.go.split("|");if(tab)view(tab);const el=$(id);if(el)el.click()}
+ if(it.dataset.help){const b=$("plk");b.innerHTML='<b>Raccourcis et conseils</b><br>• Entrée : passe à la case du dessous (bon de commande, inventaire)<br>• Un clic dans une case sélectionne son contenu<br>• Échap : ferme un menu ou la fiche produit<br>• Bon de commande : tapez M001 ou T001 dans la colonne ID<br>• PDF impossible ici : ouvrez la page dans un onglet à part<br><a href="#" id="plx">Fermer</a>';b.hidden=false;$("plx").onclick=ev=>{ev.preventDefault();b.hidden=true}}
+});
+mbar.addEventListener("mouseover",e=>{const t=e.target.closest(".mbt");if(t&&!t.classList.contains("on")&&mbar.querySelector(".mbd:not([hidden])"))mopen(t)});
+document.addEventListener("click",e=>{if(!e.target.closest("#menubar"))mclose()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")mclose()});
 /* ---- Ergonomie inventaire ---- */
 $("pdfi2").addEventListener("click",()=>$("pdfi").click());
 $("inc").addEventListener("input",irender);
