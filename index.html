@@ -730,16 +730,16 @@ function pdfInv(){
  const doc=pdfNew("landscape",imsg);if(!doc)return;
  const ids=iids(),c=icnt();
  if(!ids.length){imsg("Aucun article dans la séance à exporter.");return}
- let vsum=0,cnt=0;
+ let vsum=0,esum=0,cnt=0;
  const body=ids.map(id=>{const d=rows[id].d,th=num(S.s[id].st)??0,k=num(c[id]),e=k===null?null:Math.round((k-th)*1e6)/1e6;
-  const pr=num(S.s[id].p);if(k!==null){cnt++;if(pr!==null)vsum+=k*pr}
-  return [pad(id),d[1],d[3],fday(INV.last[id]),th,k===null?"":k,e===null?"":(e>0?"+":"")+e,k!==null&&pr!==null?pf(k*pr):"",""].map(String)});
+  const pr=num(S.s[id].p);if(k!==null){cnt++;if(pr!==null)vsum+=k*pr}if(e!==null&&e!==0&&pr!==null)esum+=e*pr;
+  return [pad(id),d[1],d[3],fday(INV.last[id]),th,k===null?"":k,e===null?"":(e>0?"+":"")+e,e===null||e===0||pr===null?"":pf(e*pr),k!==null&&pr!==null?pf(k*pr):"",""].map(String)});
  const fs=$("ifs").value,fl=[imode==="g"?"Inventaire général":"Inventaire tournant",fs&&fs!=="-"?"Fournisseur : "+fs:fs==="-"?"Sans fournisseur":"",irh?(irh==="t"?"Trimestriel":"Mensuel"):"",$("ifc").value].filter(Boolean);
  doc.setFont("helvetica","bold");doc.setFontSize(15);doc.text("Feuille d’inventaire "+(imode==="g"?"général":"tournant"),14,14);
  doc.setFont("helvetica","normal");doc.setFontSize(9);
- doc.text("Éditée le "+new Date().toLocaleDateString("fr-FR")+" – "+ids.length+" article(s)"+(fl.length>1?" – "+fl.slice(1).join(" – "):"")+(cnt?" – Valorisation du stock compté HT : "+pf(vsum):""),14,20);
- const cs={0:{cellWidth:15},2:{cellWidth:34},3:{cellWidth:24,halign:"center"},4:{cellWidth:22,halign:"center"},5:{cellWidth:28,halign:"center"},6:{cellWidth:18,halign:"center"},7:{cellWidth:30,halign:"right"},8:{cellWidth:36}};
- doc.autoTable({startY:24,theme:"grid",head:[["ID","Désignation","Fournisseur","Dernier comptage","Stock théorique","Stock compté","Écart","Valeur comptée (EUR)","Observations"]],body,foot:cnt?[["","TOTAL valorisation du stock compté","","","","","",pf(vsum),""]]:undefined,
+ doc.text("Éditée le "+new Date().toLocaleDateString("fr-FR")+" – "+ids.length+" article(s)"+(fl.length>1?" – "+fl.slice(1).join(" – "):"")+(cnt?" – Valorisation du stock compté HT : "+pf(vsum)+" – Valeur des écarts : "+pf(esum):""),14,20);
+ const cs={0:{cellWidth:15},2:{cellWidth:32},3:{cellWidth:24,halign:"center"},4:{cellWidth:22,halign:"center"},5:{cellWidth:26,halign:"center"},6:{cellWidth:16,halign:"center"},7:{cellWidth:26,halign:"right"},8:{cellWidth:28,halign:"right"},9:{cellWidth:30}};
+ doc.autoTable({startY:24,theme:"grid",head:[["ID","Désignation","Fournisseur","Dernier comptage","Stock théorique","Stock compté","Écart","Valeur écart (EUR)","Valeur comptée (EUR)","Observations"]],body,foot:cnt?[["","TOTAL","","","","","",pf(esum),pf(vsum),""]]:undefined,
   footStyles:{fillColor:[217,225,242],textColor:[20,20,20],fontStyle:"bold",halign:"right"},
   margin:{left:14,right:14,bottom:14},
   styles:{fontSize:8,cellPadding:{top:1.5,bottom:1.5,left:2,right:2},minCellHeight:9,valign:"middle",lineColor:[170,170,170],lineWidth:0.2,textColor:[20,20,20],overflow:"linebreak"},
@@ -749,6 +749,7 @@ function pdfInv(){
    if(h.section==="head")h.cell.styles.halign="center";
    if(h.section==="body"&&h.column.index===1)h.cell.styles.fontStyle="bold";
    if(h.section==="body"&&h.column.index===3&&h.cell.raw==="jamais")h.cell.styles.textColor=[130,130,130];
+   if(h.section==="body"&&h.column.index===7&&String(h.cell.raw)[0]==="-"){h.cell.styles.textColor=[164,22,26];h.cell.styles.fontStyle="bold"}
    if(h.section==="body"&&h.column.index===6){const t=String(h.cell.raw);if(t[0]==="-"){h.cell.styles.textColor=[164,22,26];h.cell.styles.fontStyle="bold"}else if(t[0]==="+"){h.cell.styles.textColor=[11,122,59];h.cell.styles.fontStyle="bold"}}
   }});
  let y=doc.lastAutoTable.finalY+8;if(y>170){doc.addPage();y=20}
