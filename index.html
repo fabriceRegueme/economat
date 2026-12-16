@@ -118,7 +118,11 @@ body.locked main>:not(#lock){display:none}body:not(.locked) #lock{display:none}#
 <div class="mbn"><button class="mbt">Fichier</button><div class="mbd" role="menu" hidden>
 <button class="mbi" data-go="b|bnew">Nouveau bon de commande</button><hr>
 <button class="mbi" data-go="|bx">Exporter les données (sauvegarde)…</button>
-<button class="mbi" data-go="|bi">Importer des données…</button></div></div>
+<button class="mbi" data-go="|bi">Importer des données…</button><hr>
+<div class="mbl">Exporter vers Excel</div>
+<button class="mbi" data-xls="s">État du stock</button>
+<button class="mbi" data-xls="i">Feuille d’inventaire</button>
+<button class="mbi" data-xls="b">Bon de commande</button></div></div>
 <div class="mbn"><button class="mbt">Édition</button><div class="mbd" role="menu" hidden>
 <button class="mbi" data-go="b|bpre">Préremplir le bon avec les articles à commander</button><hr>
 <button class="mbi" data-go="i|ip">Proposer une séance d’inventaire</button>
@@ -246,6 +250,7 @@ body.locked main>:not(#lock){display:none}body:not(.locked) #lock{display:none}#
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.5.31/dist/jspdf.plugin.autotable.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>
 const D=[[1,"ROULEAUX DE CAISSE (CARTON)","Carton","LYRECO",24.9],[2,"PAPIER BLANC A4 (CARTON)","Carton","LYRECO",37.2],[3,"PAPIER FLUO ROUGE : P402N (2XA5) (CARTON)","Carton","TERRITORY GMBH"],[4,"PAPIER FLUO ROUGE : P429N (A4) (CARTON)","Carton","TERRITORY GMBH"],[5,"PAPIER FLUO ROUGE : P440N (ETIQUETTES GRAND FORMAT) (CARTON)","Carton","TERRITORY GMBH",32],[6,"PAPIER FLUO ROUGE : P441N (ETIQUETTES PETIT FORMAT) (CARTON)","Carton","TERRITORY GMBH",32],[7,"PAPIER IVOIRE : P402 (2XA5) (CARTON)","Carton","TERRITORY GMBH"],[8,"PAPIER IVOIRE : P440 (ETIQUETTES GRAND FORMAT) (CARTON)","Carton","TERRITORY GMBH",26.6],[9,"PAPIER IVOIRE : P441 (ETIQUETTES PETIT FORMAT) (CARTON)","Carton","TERRITORY GMBH",26.6],[10,"PAPIER VERT : P441NG (ETIQUETTES PETIT FORMAT) (CARTON)","Carton","TERRITORY GMBH"],
 [11,"TONER KYOCERA M 352CI TK5345K NOIR (UNITE)","Unité","ROVER",69],[12,"TONER KYOCERA M-352CI TK5345C CYAN (UNITE)","Unité","ROVER",89],[13,"TONER KYOCERA M-352CI TK5345J JAUNE (UNITE)","Unité","ROVER",89],[14,"TONER KYOCERA M-352CI TK5345M MAGENTA (UNITE)","Unité","ROVER",89],
@@ -623,6 +628,66 @@ try{if(localStorage.getItem("stock_conso_hm")==="1")hmSet(true)}catch(e){}
 function nrSet(on){document.body.classList.toggle("nr",!on);$("brf").textContent="Référence : "+(on?"Oui":"Non");$("brf").classList.toggle("on",on);try{localStorage.setItem("stock_conso_ref",on?"1":"0")}catch(e){}}
 $("brf").addEventListener("click",()=>nrSet(document.body.classList.contains("nr")));
 try{nrSet(localStorage.getItem("stock_conso_ref")!=="0")}catch(e){nrSet(true)}
+/* ---- Export Excel (.xlsx) ---- */
+const EURX='#,##0.00 "€"';
+async function saveBlob(blob,name,say){
+ let dl=null;try{dl=await claude.use("downloads")}catch(e){}
+ if(!dl){const url=URL.createObjectURL(blob),box=$("plk");box.innerHTML='<b>Fichier prêt</b><br><a href="'+url+'" download="'+name+'">Télécharger</a> · <a href="#" id="plx">Fermer</a>';box.hidden=false;$("plx").onclick=ev=>{ev.preventDefault();box.hidden=true};say("Téléchargement direct indisponible : utilisez le lien, ou ouvrez la page dans un nouvel onglet via son lien.");return}
+ try{await dl.save({filename:name,data:blob});say("Fichier Excel exporté.")}
+ catch(e){say(e&&e.code==="declined"?"Export annulé.":"Export impossible ("+((e&&e.code)||"erreur")+").")}
+}
+function xlsxNew(say){if(!window.XLSX){say("Bibliothèque Excel indisponible (chargement bloqué).");return null}return window.XLSX}
+function xlFinish(X,aoa,sheet,widths,filter,file,say){
+ try{
+  const ws=X.utils.aoa_to_sheet(aoa);ws["!cols"]=widths.map(w=>({wch:w}));if(filter)ws["!autofilter"]={ref:filter};
+  const wb=X.utils.book_new();X.utils.book_append_sheet(wb,ws,sheet);
+  const arr=X.write(wb,{bookType:"xlsx",type:"array"});
+  saveBlob(new Blob([arr],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}),file,say);
+ }catch(e){say("Erreur Excel : "+(e&&e.message||e))}
+}
+const xn=(v,f,z)=>v===null?{t:"s",v:"",f}:{t:"n",v,f,z};
+function xlStock(){
+ const X=xlsxNew(sm);if(!X)return;
+ const ids=D.filter(d=>rows[d[0]].tr.style.display!=="none").map(d=>d[0]);
+ if(!ids.length){sm("Aucun article à exporter avec les filtres actuels.");return}
+ const aoa=[["ID","Désignation","Référence","Catégorie","Fournisseur","Rythme","Prix HT","TVA %","Stock","Conso mensuelle","Seuil mini","Valeur HT","Valeur TTC","Statut"]];
+ let tH=0,tT=0;
+ ids.forEach((id,i)=>{const d=rows[id].d,o=S.s[id],p=num(o.p),s=num(o.st),n=i+2,ht=p!==null&&s!==null?p*s:null,ttc=ht===null?null:ht*(1+o.t/100);
+  if(ht!==null){tH+=ht;tT+=ttc}
+  aoa.push([pad(id),d[1],o.k.rf||null,cat(id),d[3]||null,o.r==="t"?"Trimestriel":"Mensuel",p===null?null:{t:"n",v:p,z:EURX},{t:"n",v:o.t,z:"0.0"},s===null?null:{t:"n",v:s},num(o.c)??null,num(o.m)??null,
+   xn(ht,`IF(OR(G${n}="",I${n}=""),"",G${n}*I${n})`,EURX),xn(ttc,`IF(L${n}="","",L${n}*(1+H${n}/100))`,EURX),stat(o)[1]])});
+ const last=ids.length+1;
+ aoa.push([]);aoa.push([null,"TOTAL ("+ids.length+" articles)",null,null,null,null,null,null,null,null,null,{t:"n",v:tH,f:`SUM(L2:L${last})`,z:EURX},{t:"n",v:tT,f:`SUM(M2:M${last})`,z:EURX}]);
+ xlFinish(X,aoa,"Stock",[8,60,14,13,26,12,12,8,10,14,11,14,14,14],"A1:N"+last,"economat-stock-"+iday()+".xlsx",sm);
+}
+function xlInv(){
+ const X=xlsxNew(imsg);if(!X)return;
+ const ids=iids(),c=icnt();if(!ids.length){imsg("Aucun article dans la séance à exporter.");return}
+ const aoa=[["ID","Désignation","Fournisseur","Dernier comptage","Prix HT","Stock théorique","Stock compté","Écart","Valeur écart HT","Valeur comptée HT"]];
+ let tE=0,tC=0;
+ ids.forEach((id,i)=>{const d=rows[id].d,n=i+2,p=num(S.s[id].p),th=num(S.s[id].st)??0,k=num(c[id]),e=k===null?null:Math.round((k-th)*1e6)/1e6,ve=e===null||p===null?null:e*p,vc=k===null||p===null?null:k*p;
+  if(ve!==null)tE+=ve;if(vc!==null)tC+=vc;
+  aoa.push([pad(id),d[1],d[3]||null,fday(INV.last[id]),p===null?null:{t:"n",v:p,z:EURX},{t:"n",v:th},k===null?null:{t:"n",v:k},
+   xn(e,`IF(G${n}="","",G${n}-F${n})`),xn(ve,`IF(OR(H${n}="",E${n}=""),"",H${n}*E${n})`,EURX),xn(vc,`IF(OR(G${n}="",E${n}=""),"",G${n}*E${n})`,EURX)])});
+ const last=ids.length+1;
+ aoa.push([]);aoa.push([null,"TOTAL",null,null,null,null,null,null,{t:"n",v:tE,f:`SUM(I2:I${last})`,z:EURX},{t:"n",v:tC,f:`SUM(J2:J${last})`,z:EURX}]);
+ xlFinish(X,aoa,"Inventaire "+(imode==="g"?"général":"tournant"),[8,60,26,16,12,15,14,10,16,18],"A1:J"+last,"inventaire-"+(imode==="g"?"general":"tournant")+"-"+iday()+".xlsx",imsg);
+}
+function xlBon(){
+ const bx=t=>{$("bmsg").textContent=t},X=xlsxNew(bx);if(!X)return;
+ const byr={};let first=8;
+ const aoa=[["BON DE COMMANDE"],["CDE N°",B.no],["Fournisseur",B.sup||""],["Contact",$("bsc").value],["Date",B.date],[],["ID","Désignation","Quantité","Unitaire HT","Total HT"]];
+ B.l.forEach(l=>{const prod=D.find(x=>x[0]===pid(l.id)),q=dec(l.q),p=dec(l.p);if(!prod&&q===null&&p===null)return;
+  const n=aoa.length+1,t=q!==null&&p!==null?q*p:null,r=prod?S.s[prod[0]].t:20;byr[r]=(byr[r]||0)+(t||0);
+  aoa.push([prod?pad(prod[0]):String(l.id||""),prod?prod[1]:"",q===null?null:{t:"n",v:q},p===null?null:{t:"n",v:p,z:EURX},xn(t,`IF(OR(C${n}="",D${n}=""),"",C${n}*D${n})`,EURX)])});
+ const last=aoa.length;let ht=0;for(let r=first-1;r<aoa.length;r++){const c=aoa[r][4];if(c&&typeof c.v==="number")ht+=c.v}
+ const rs=[5.5,10,20].filter(r=>byr[r]);let tva=0;rs.forEach(r=>{tva+=byr[r]*r/100});
+ aoa.push([]);aoa.push([null,"TOTAL H.T",null,null,{t:"n",v:ht,f:`SUM(E${first}:E${last})`,z:EURX}]);
+ rs.forEach(r=>aoa.push([null,"T.V.A "+String(r).replace(".",",")+"%",null,null,{t:"n",v:byr[r]*r/100,z:EURX}]));
+ aoa.push([null,"TOTAL T.T.C",null,null,{t:"n",v:ht+tva,z:EURX}]);
+ if(B.com)aoa.push([],["Commentaire",B.com]);
+ xlFinish(X,aoa,"Bon de commande",[10,60,12,14,16],null,"bon-de-commande-"+String(B.no||"").replace(/[^\w-]+/g,"-")+".xlsx",bx);
+}
 /* ---- Barre de menus ---- */
 const mbar=$("menubar");
 let printed=false;window.addEventListener("beforeprint",()=>{printed=true});
@@ -648,6 +713,7 @@ mbar.addEventListener("click",e=>{
  if(it.dataset.imode){view("i");$(it.dataset.imode==="t"?"im1":"im2").click()}
  if(it.dataset.irh!==undefined){view("i");$("ifb").querySelector('[data-r="'+it.dataset.irh+'"]').click()}
  if(it.dataset.chk==="inc"){view("i");$("inc").click()}
+ if(it.dataset.xls){view(it.dataset.xls);({s:xlStock,i:xlInv,b:xlBon})[it.dataset.xls]()}
  if(it.dataset.rythme!==undefined){view("s");const rb=$("fb").querySelector('[data-r="'+it.dataset.rythme+'"]');if(rb)rb.click()}
  if(it.dataset.print){
   view(it.dataset.print);printed=false;try{window.print()}catch(x){}
