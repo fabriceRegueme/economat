@@ -116,7 +116,8 @@ body.locked main>:not(#lock){display:none}body:not(.locked) #lock{display:none}#
 </div></div>
 <div id="menubar" class="noprint" role="menubar">
 <div class="mbn"><button class="mbt">Fichier</button><div class="mbd" role="menu" hidden>
-<button class="mbi" data-go="b|bnew">Nouveau bon de commande</button><hr>
+<button class="mbi" data-go="b|bnew">Nouveau bon de commande</button>
+<button class="mbi" data-cb="1">Créer un bon avec les articles en rupture / à commander…</button><hr>
 <button class="mbi" data-go="|bx">Exporter les données (sauvegarde)…</button>
 <button class="mbi" data-go="|bi">Importer des données…</button><hr>
 <div class="mbl">Exporter vers Excel</div>
@@ -133,7 +134,8 @@ body.locked main>:not(#lock){display:none}body:not(.locked) #lock{display:none}#
 <div class="mbl">Rythme des articles</div>
 <button class="mbi" data-rythme="">Tous</button>
 <button class="mbi" data-rythme="m">Mensuel</button>
-<button class="mbi" data-rythme="t">Trimestriel</button></div></div>
+<button class="mbi" data-rythme="t">Trimestriel</button><hr>
+<button class="mbi" data-cb="1">Créer un bon avec les articles en rupture / à commander…</button></div></div>
 <div class="mbn"><button class="mbt">Inventaire</button><div class="mbd" role="menu" hidden>
 <div class="mbl">Type d’inventaire</div>
 <button class="mbi" data-imode="t">Inventaire tournant</button>
@@ -246,6 +248,7 @@ body.locked main>:not(#lock){display:none}body:not(.locked) #lock{display:none}#
 <div class="bar" style="margin:0"><button id="fcap" class="tab">Appliquer le contact à tous les articles de ce fournisseur</button><button id="fcx">Fermer</button></div>
 <div class="note" id="fcm" style="margin:0"></div>
 </div></div>
+<div id="cbm" class="noprint" hidden style="position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:55;overflow:auto"><div class="card" style="max-width:540px;margin:8vh auto;display:flex;flex-direction:column;gap:8px"><h2>Créer un bon de commande</h2><div class="note" style="margin:0">Articles en rupture ou à commander (stock inférieur ou égal au seuil mini). Choisissez le fournisseur : un nouveau bon est créé avec ses articles. Quantité proposée : la conso mensuelle (×3 si trimestriel), au moins le manque par rapport au seuil mini, à ajuster ensuite.</div><div id="cbl" style="display:flex;flex-direction:column;gap:6px"></div><div class="bar" style="margin:0"><button id="cbx" class="tab">Annuler</button></div></div></div>
 <div id="plk" class="card noprint" hidden style="position:fixed;right:14px;bottom:14px;z-index:60;max-width:300px;font-size:13px"></div>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
@@ -458,7 +461,7 @@ const pid=v=>{const m=/^\s*([tm])\s*0*(\d+)\s*$/i.exec(String(v));return m?(m[1]
 const fp=v=>{const n=dec(v);return n===null?"":eur.format(n)};
 sups.forEach(s=>$("bsup").add(new Option(s,s)));if(B.sup&&!sups.includes(B.sup))B.sup="";
 const bt=$("bt"),brow=[];
-for(let i=0;i<20;i++){
+function bAdd(i){
  const tr=document.createElement("tr");
  tr.innerHTML='<td><input data-f="id"></td><td></td><td><input inputmode="decimal" data-f="q"></td><td><input inputmode="decimal" data-f="p"></td><td></td>';
  bt.appendChild(tr);brow.push(tr);
@@ -466,6 +469,9 @@ for(let i=0;i<20;i++){
   if(f==="id"){const o=S.s[pid(l.id)];l.p=o&&o.p!==""?String(o.p):"";tr.querySelector('[data-f="p"]').value=fp(l.p)}
   bcalc();bsave()});
 }
+function bEnsure(n){while(brow.length<n)bAdd(brow.length);while(brow.length>n)brow.pop().remove()}
+while(B.l.length<20)B.l.push({id:"",q:"",p:""});
+bEnsure(B.l.length);
 function bcalc(){
  let ht=0;const byr={};
  B.l.forEach((l,i)=>{const d=D.find(x=>x[0]===pid(l.id)),q=dec(l.q),p=dec(l.p),tr=brow[i];
@@ -491,7 +497,7 @@ $("bpre").addEventListener("click",()=>{
 });
 $("bnew").addEventListener("click",()=>{
  B.no=B.no.replace(/(\d+)(-\d{4})$/,(m,a,b)=>String(+a+1).padStart(a.length,"0")+b);
- B.l.forEach(l=>{l.id=l.q=l.p=""});B.com="";B.date=today();
+ B.l.splice(20);B.l.forEach(l=>{l.id=l.q=l.p=""});bEnsure(20);B.com="";B.date=today();
  bfill();bcalc();bsave();$("bmsg").textContent="Nouveau bon créé : "+B.no;
 });
 function view(v){$("v-stock").hidden=v!=="s";$("v-bc").hidden=v!=="b";$("v-qr").hidden=v!=="q";$("t1").classList.toggle("on",v==="s");$("t2").classList.toggle("on",v==="b");$("t3").classList.toggle("on",v==="q");$("v-inv").hidden=v!=="i";$("t4").classList.toggle("on",v==="i");if(v==="q")qrender();if(v==="i")irender()}
@@ -688,6 +694,30 @@ function xlBon(){
  if(B.com)aoa.push([],["Commentaire",B.com]);
  xlFinish(X,aoa,"Bon de commande",[10,60,12,14,16],null,"bon-de-commande-"+String(B.no||"").replace(/[^\w-]+/g,"-")+".xlsx",bx);
 }
+/* ---- Créer un bon avec les articles en rupture / à commander ---- */
+let cbs=[];
+function cbOpen(){
+ const g={};
+ D.forEach(d=>{const k=stat(S.s[d[0]])[0];if(k!=="AC"&&k!=="RU")return;const s=d[3]||"";(g[s]=g[s]||{n:0,r:0}).n++;if(k==="RU")g[s].r++});
+ cbs=Object.keys(g).sort();
+ const tot=cbs.reduce((a,s)=>a+g[s].n,0),esc=t=>t.replace(/&/g,"&amp;").replace(/</g,"&lt;");
+ $("cbl").innerHTML=cbs.length?'<button data-i="-1">Tous les fournisseurs en un seul bon – '+tot+' article(s)</button>'+cbs.map((s,i)=>'<button class="tab" data-i="'+i+'">'+esc(s||"(sans fournisseur)")+' – '+g[s].n+' article(s)'+(g[s].r?' dont '+g[s].r+' en rupture':'')+'</button>').join(""):'<div class="note">Aucun article en rupture ou à commander. Renseignez les seuils mini dans l’onglet Stock.</div>';
+ $("cbm").hidden=false;
+}
+function cbMake(i){
+ const sup=i<0?null:cbs[i];
+ const ds=D.filter(d=>(sup===null||(d[3]||"")===sup)&&["AC","RU"].includes(stat(S.s[d[0]])[0]));
+ B.no=B.no.replace(/(\d+)(-\d{4})$/,(m,a,b)=>String(+a+1).padStart(a.length,"0")+b);
+ B.date=today();B.com="";B.sup=sup||"";
+ B.l=ds.map(d=>{const o=S.s[d[0]],st=num(o.st)??0,m=num(o.m)??0,c=num(o.c)??0;return{id:pad(d[0]),q:String(Math.max(1,Math.ceil(c*(o.r==="t"?3:1)),Math.ceil(m-st))),p:o.p===""?"":String(o.p)}});
+ while(B.l.length<20)B.l.push({id:"",q:"",p:""});
+ bEnsure(B.l.length);bfill();bcalc();bsave();
+ $("cbm").hidden=true;view("b");
+ $("bmsg").textContent="Bon "+B.no+" créé : "+ds.length+" article(s) en rupture ou à commander"+(sup?" pour "+sup:"")+". Ajustez les quantités.";
+}
+$("cbl").addEventListener("click",e=>{const b=e.target.closest("button");if(b)cbMake(+b.dataset.i)});
+$("cbx").addEventListener("click",()=>{$("cbm").hidden=true});
+$("cbm").addEventListener("click",e=>{if(e.target===$("cbm"))$("cbm").hidden=true});
 /* ---- Barre de menus ---- */
 const mbar=$("menubar");
 let printed=false;window.addEventListener("beforeprint",()=>{printed=true});
@@ -713,6 +743,7 @@ mbar.addEventListener("click",e=>{
  if(it.dataset.imode){view("i");$(it.dataset.imode==="t"?"im1":"im2").click()}
  if(it.dataset.irh!==undefined){view("i");$("ifb").querySelector('[data-r="'+it.dataset.irh+'"]').click()}
  if(it.dataset.chk==="inc"){view("i");$("inc").click()}
+ if(it.dataset.cb){cbOpen()}
  if(it.dataset.xls){view(it.dataset.xls);({s:xlStock,i:xlInv,b:xlBon})[it.dataset.xls]()}
  if(it.dataset.rythme!==undefined){view("s");const rb=$("fb").querySelector('[data-r="'+it.dataset.rythme+'"]');if(rb)rb.click()}
  if(it.dataset.print){
