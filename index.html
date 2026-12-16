@@ -41,6 +41,9 @@ td select{background:var(--inb);padding:6px 4px}
 .mbi.chk::before{content:"✓";position:absolute;left:9px;color:var(--acc);font-weight:bold}
 .mbd hr{border:0;border-top:1px solid var(--bd);margin:4px 0}
 .mbl{padding:4px 14px;font-size:11px;color:var(--mut);text-transform:uppercase}
+.dvn{display:none;margin:8px 0;font-size:12px}body.dv .dvn{display:block}
+body.dv .doc thead th:nth-child(n+4),body.dv .doc #bt td:nth-child(n+4){display:none}
+body.dv .doc .tt{display:none}body.dv .doc .bot{grid-template-columns:1fr}
 #pdfs,#pdfi,#pdfi2,#pdfb,#bnew,#bpre,#bhm,#brf,#ith,#ir,#fb,#t2,#t3,#iv,#v-inv .seg,#v-inv label:has(#inc){display:none!important}
 body.hm #v-stock th:nth-child(7),body.hm #v-stock td:nth-child(7),body.hm #v-stock th:nth-child(8),body.hm #v-stock td:nth-child(8),body.hm #v-stock th:nth-child(12),body.hm #v-stock td:nth-child(12){display:none}
 body.nr #v-stock th:nth-child(3),body.nr #v-stock td:nth-child(3){display:none}
@@ -116,8 +119,11 @@ body.locked main>:not(#lock){display:none}body:not(.locked) #lock{display:none}#
 </div></div>
 <div id="menubar" class="noprint" role="menubar">
 <div class="mbn"><button class="mbt">Fichier</button><div class="mbd" role="menu" hidden>
-<button class="mbi" data-go="b|bnew">Nouveau bon de commande</button>
+<button class="mbi" data-go="b|bnew">Nouveau document (bon ou devis)</button>
 <button class="mbi" data-cb="1">Créer un bon avec les articles en rupture / à commander…</button><hr>
+<div class="mbl">Type de document</div>
+<button class="mbi" data-doctype="bc">Bon de commande</button>
+<button class="mbi" data-doctype="dv">Demande de devis</button><hr>
 <button class="mbi" data-go="|bx">Exporter les données (sauvegarde)…</button>
 <button class="mbi" data-go="|bi">Importer des données…</button><hr>
 <div class="mbl">Exporter vers Excel</div>
@@ -204,18 +210,19 @@ body.locked main>:not(#lock){display:none}body:not(.locked) #lock{display:none}#
 <div class="card"><h2>Derniers mouvements</h2><ul id="lg"></ul></div>
 </div></div>
 <section id="v-bc" hidden>
-<div class="bar noprint"><select id="bsup"><option value="">Tous les fournisseurs</option></select><button id="bpre">Préremplir avec les articles à commander</button><button class="tab" id="bnew">Nouveau bon</button><button class="tab" id="pdfb">Exporter en PDF</button></div>
+<div class="bar noprint"><select id="bty" title="Type de document"><option value="bc">Bon de commande</option><option value="dv">Demande de devis</option></select><select id="bsup"><option value="">Tous les fournisseurs</option></select><button id="bpre">Préremplir avec les articles à commander</button><button class="tab" id="bnew">Nouveau bon</button><button class="tab" id="pdfb">Exporter en PDF</button></div>
 <div class="note noprint" id="bmsg">Saisissez l’ID d’un article (M001, T001…) : la désignation et le prix se remplissent seuls. Pour imprimer : « Exporter en PDF » (ouvrez la page dans un onglet à part si le téléchargement est indisponible), ou le menu Exporter → PDF de la page.</div>
 <div class="note noprint" id="bfr" style="margin:0 0 6px"></div>
 <div class="doc">
 <div class="hd">
 <div class="co"><b>ALDI BRIE COMTE ROBERT SARL</b><br>Parc d’Activité de la Goële<br>527, rue Clément Ader<br>77230 DAMMARTIN EN GOELE<br>T : +33 1 82 35 25 14<br>E : Assistants-vente-brie@aldi.fr</div>
-<div><div class="ti">BON DE COMMANDE</div>
-<div class="mt"><label><span>CDE N° :</span><input id="no"></label><label><span>FOURNISSEUR :</span><input id="bsf" readonly></label><label><span>CONTACT :</span><input id="bsc" readonly></label><label><span>DATE :</span><input id="bdate"></label></div></div>
+<div><div class="ti" id="bti">BON DE COMMANDE</div>
+<div class="mt"><label><span id="bnl">CDE N° :</span><input id="no"></label><label><span>FOURNISSEUR :</span><input id="bsf" readonly></label><label><span>CONTACT :</span><input id="bsc" readonly></label><label><span>DATE :</span><input id="bdate"></label></div></div>
 </div>
 <div class="liv">Adresse de livraison (de 7h30 à 12h00)<br>Service RECEPTION - A l’attention de Alexandra et Fabrice</div>
 <div class="adr">SOCIETE GENERALE DE LOGISTIQUE<br>10, rue Clément Ader - ZA Les Hauts des Prés<br>77170 BRIE COMTE ROBERT</div>
 <table><thead><tr><th style="width:8%">ID</th><th>DESIGNATION</th><th style="width:11%">QUANTITÉ</th><th style="width:13%">UNITAIRE H.T</th><th style="width:14%">TOTAL H.T</th></tr></thead><tbody id="bt"></tbody></table>
+<div class="dvn">Merci de nous adresser votre meilleure offre de prix (prix unitaires HT, délai de livraison, franco de port) pour les articles ci-dessus.</div>
 <div class="bot"><div class="cm">Commentaire :<textarea id="bcom"></textarea></div>
 <table class="tt"><tr><td>TOTAL H.T</td><td id="bh">-</td></tr><tbody id="btv"></tbody><tr><td><b>TOTAL T.T.C</b></td><td id="bttc"><b>-</b></td></tr></table></div>
 <div class="sg"><div><b>SIGNATURE RESPONSABLE</b><i></i></div><div><b>CACHET DE L’ENTREPRISE</b><i></i></div></div>
@@ -248,7 +255,8 @@ body.locked main>:not(#lock){display:none}body:not(.locked) #lock{display:none}#
 <div class="bar" style="margin:0"><button id="fcap" class="tab">Appliquer le contact à tous les articles de ce fournisseur</button><button id="fcx">Fermer</button></div>
 <div class="note" id="fcm" style="margin:0"></div>
 </div></div>
-<div id="cbm" class="noprint" hidden style="position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:55;overflow:auto"><div class="card" style="max-width:540px;margin:8vh auto;display:flex;flex-direction:column;gap:8px"><h2>Créer un bon de commande</h2><div class="note" style="margin:0">Articles en rupture ou à commander (stock inférieur ou égal au seuil mini). Choisissez le fournisseur : un nouveau bon est créé avec ses articles. Quantité proposée : la conso mensuelle (×3 si trimestriel), au moins le manque par rapport au seuil mini, à ajuster ensuite.</div><div id="cbl" style="display:flex;flex-direction:column;gap:6px"></div><div class="bar" style="margin:0"><button id="cbx" class="tab">Annuler</button></div></div></div>
+<div id="cbm" class="noprint" hidden style="position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:55;overflow:auto"><div class="card" style="max-width:540px;margin:8vh auto;display:flex;flex-direction:column;gap:8px"><h2>Créer un bon de commande ou une demande de devis</h2><div class="note" style="margin:0">Articles en rupture ou à commander (stock inférieur ou égal au seuil mini). Choisissez le fournisseur : un nouveau bon est créé avec ses articles. Quantité proposée : seuil mini − stock (au minimum 1), à ajuster ensuite.</div><label class="note" style="margin:0">Type de document <select id="cbt"><option value="bc">Bon de commande</option><option value="dv">Demande de devis</option></select></label>
+<div id="cbl" style="display:flex;flex-direction:column;gap:6px"></div><div class="bar" style="margin:0"><button id="cbx" class="tab">Annuler</button></div></div></div>
 <div id="plk" class="card noprint" hidden style="position:fixed;right:14px;bottom:14px;z-index:60;max-width:300px;font-size:13px"></div>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
@@ -480,7 +488,7 @@ function bcalc(){
  const rs=[5.5,10,20].filter(r=>byr[r]);let tva=0;rs.forEach(r=>{tva+=byr[r]*r/100});
  $("bh").textContent=fm(ht);$("btv").innerHTML=rs.length?rs.map(r=>"<tr><td>T.V.A "+String(r).replace(".",",")+"%</td><td>"+fm(byr[r]*r/100)+"</td></tr>").join(""):"<tr><td>T.V.A</td><td>-</td></tr>";$("bttc").innerHTML="<b>"+fm(ht+tva)+"</b>";bfr(ht);
 }
-function bfill(){
+function bfill(){btype();
  $("no").value=B.no;$("bdate").value=B.date;$("bcom").value=B.com;$("bsup").value=B.sup;$("bsf").value=B.sup;bsc();
  B.l.forEach((l,i)=>{const n=brow[i].querySelectorAll("input");n[0].value=l.id;n[1].value=l.q;n[2].value=fp(l.p)});
 }
@@ -491,9 +499,9 @@ $("bsup").addEventListener("input",e=>{B.sup=e.target.value;$("bsf").value=B.sup
 $("bpre").addEventListener("click",()=>{
  const ds=D.filter(d=>(!B.sup||d[3]===B.sup)&&["AC","RU"].includes(stat(S.s[d[0]])[0])).slice(0,20);
  B.l.forEach(l=>{l.id=l.q=l.p=""});
- ds.forEach((d,i)=>{const o=S.s[d[0]];Object.assign(B.l[i],{id:pad(d[0]),q:String(Math.ceil((num(o.c)||1)*(o.r==="t"?3:1))),p:String(o.p)})});
+ ds.forEach((d,i)=>{const o=S.s[d[0]];Object.assign(B.l[i],{id:pad(d[0]),q:String(Math.max(1,Math.ceil((num(o.m)??0)-(num(o.st)??0)))),p:String(o.p)})});
  bfill();bcalc();bsave();
- $("bmsg").textContent=ds.length?ds.length+" article(s) ajouté(s) : ajustez les quantités (par défaut la conso mensuelle, multipliée par 3 pour les articles trimestriels, ou 1).":"Aucun article à commander pour ce fournisseur (renseignez les seuils mini dans l’onglet Stock).";
+ $("bmsg").textContent=ds.length?ds.length+" article(s) ajouté(s) : ajustez les quantités (par défaut : seuil mini − stock, au minimum 1).":"Aucun article à commander pour ce fournisseur (renseignez les seuils mini dans l’onglet Stock).";
 });
 $("bnew").addEventListener("click",()=>{
  B.no=B.no.replace(/(\d+)(-\d{4})$/,(m,a,b)=>String(+a+1).padStart(a.length,"0")+b);
@@ -526,7 +534,7 @@ $("fi").addEventListener("change",e=>{
    S.log.splice(0,S.log.length,...lg);
    if(j.inv&&j.inv.g&&j.inv.t&&Array.isArray(j.inv.t.ids)&&j.inv.t.c&&j.inv.last&&Array.isArray(j.inv.hist)){INV=j.inv;isave()}
    const s=v=>String(v==null?"":v).slice(0,500);
-   Object.assign(B,{no:s(j.bc.no),sup:sups.includes(j.bc.sup)?j.bc.sup:"",date:s(j.bc.date),com:s(j.bc.com)});
+   Object.assign(B,{no:s(j.bc.no),sup:sups.includes(j.bc.sup)?j.bc.sup:"",date:s(j.bc.date),com:s(j.bc.com),type:j.bc.type==="dv"?"dv":"bc"});
    B.l.forEach((l,i)=>{const x=j.bc.l[i]||{};l.id=s(x.id);l.q=s(x.q);l.p=s(x.p)});
    D.forEach(d=>{const o=S.s[d[0]],tr=rows[d[0]].tr;if(!o.k.rf&&REF0[d[0]])o.k.rf=REF0[d[0]];tr.querySelector('[data-k="rf"]').value=o.k.rf;["p","st","c","m","t","r"].forEach(k=>{tr.querySelector('[data-k="'+k+'"]').value=o[k]});calc(d[0])});
    kpi();logs();D.forEach(d=>fmtP(d[0]));bfill();bcalc();save();bsave();
@@ -681,19 +689,21 @@ function xlInv(){
 }
 function xlBon(){
  const bx=t=>{$("bmsg").textContent=t},X=xlsxNew(bx);if(!X)return;
- const byr={};let first=8;
- const aoa=[["BON DE COMMANDE"],["CDE N°",B.no],["Fournisseur",B.sup||""],["Contact",$("bsc").value],["Date",B.date],[],["ID","Désignation","Quantité","Unitaire HT","Total HT"]];
+ const byr={},dv=B.type==="dv";let first=8;
+ const aoa=[[dv?"DEMANDE DE DEVIS":"BON DE COMMANDE"],[dv?"DEVIS N°":"CDE N°",B.no],["Fournisseur",B.sup||""],["Contact",$("bsc").value],["Date",B.date],[],["ID","Désignation","Quantité",dv?"Prix unitaire HT proposé":"Unitaire HT",dv?"Observations":"Total HT"]];
  B.l.forEach(l=>{const prod=D.find(x=>x[0]===pid(l.id)),q=dec(l.q),p=dec(l.p);if(!prod&&q===null&&p===null)return;
   const n=aoa.length+1,t=q!==null&&p!==null?q*p:null,r=prod?S.s[prod[0]].t:20;byr[r]=(byr[r]||0)+(t||0);
-  aoa.push([prod?pad(prod[0]):String(l.id||""),prod?prod[1]:"",q===null?null:{t:"n",v:q},p===null?null:{t:"n",v:p,z:EURX},xn(t,`IF(OR(C${n}="",D${n}=""),"",C${n}*D${n})`,EURX)])});
+  aoa.push(dv?[prod?pad(prod[0]):String(l.id||""),prod?prod[1]:"",q===null?null:{t:"n",v:q},null,null]:[prod?pad(prod[0]):String(l.id||""),prod?prod[1]:"",q===null?null:{t:"n",v:q},p===null?null:{t:"n",v:p,z:EURX},xn(t,`IF(OR(C${n}="",D${n}=""),"",C${n}*D${n})`,EURX)])});
  const last=aoa.length;let ht=0;for(let r=first-1;r<aoa.length;r++){const c=aoa[r][4];if(c&&typeof c.v==="number")ht+=c.v}
  const rs=[5.5,10,20].filter(r=>byr[r]);let tva=0;rs.forEach(r=>{tva+=byr[r]*r/100});
- aoa.push([]);aoa.push([null,"TOTAL H.T",null,null,{t:"n",v:ht,f:`SUM(E${first}:E${last})`,z:EURX}]);
+ if(!dv){aoa.push([]);aoa.push([null,"TOTAL H.T",null,null,{t:"n",v:ht,f:`SUM(E${first}:E${last})`,z:EURX}]);
  rs.forEach(r=>aoa.push([null,"T.V.A "+String(r).replace(".",",")+"%",null,null,{t:"n",v:byr[r]*r/100,z:EURX}]));
- aoa.push([null,"TOTAL T.T.C",null,null,{t:"n",v:ht+tva,z:EURX}]);
+ aoa.push([null,"TOTAL T.T.C",null,null,{t:"n",v:ht+tva,z:EURX}]);}
  if(B.com)aoa.push([],["Commentaire",B.com]);
- xlFinish(X,aoa,"Bon de commande",[10,60,12,14,16],null,"bon-de-commande-"+String(B.no||"").replace(/[^\w-]+/g,"-")+".xlsx",bx);
+ xlFinish(X,aoa,dv?"Demande de devis":"Bon de commande",[10,60,12,dv?24:14,dv?24:16],null,(dv?"demande-de-devis-":"bon-de-commande-")+String(B.no||"").replace(/[^\w-]+/g,"-")+".xlsx",bx);
 }
+function btype(){const dv=B.type==="dv";$("bty").value=dv?"dv":"bc";document.title=(dv?"Demande de devis":"Bon de commande")+" – Gestion des stocks";document.body.classList.toggle("dv",dv);$("bti").textContent=dv?"DEMANDE DE DEVIS":"BON DE COMMANDE";$("bnl").textContent=dv?"DEVIS N° :":"CDE N° :"}
+$("bty").addEventListener("input",e=>{B.type=e.target.value==="dv"?"dv":"bc";btype();bsave()});
 /* ---- Créer un bon avec les articles en rupture / à commander ---- */
 let cbs=[];
 function cbOpen(){
@@ -702,18 +712,19 @@ function cbOpen(){
  cbs=Object.keys(g).sort();
  const tot=cbs.reduce((a,s)=>a+g[s].n,0),esc=t=>t.replace(/&/g,"&amp;").replace(/</g,"&lt;");
  $("cbl").innerHTML=cbs.length?'<button data-i="-1">Tous les fournisseurs en un seul bon – '+tot+' article(s)</button>'+cbs.map((s,i)=>'<button class="tab" data-i="'+i+'">'+esc(s||"(sans fournisseur)")+' – '+g[s].n+' article(s)'+(g[s].r?' dont '+g[s].r+' en rupture':'')+'</button>').join(""):'<div class="note">Aucun article en rupture ou à commander. Renseignez les seuils mini dans l’onglet Stock.</div>';
+ $("cbt").value=B.type==="dv"?"dv":"bc";
  $("cbm").hidden=false;
 }
 function cbMake(i){
  const sup=i<0?null:cbs[i];
  const ds=D.filter(d=>(sup===null||(d[3]||"")===sup)&&["AC","RU"].includes(stat(S.s[d[0]])[0]));
  B.no=B.no.replace(/(\d+)(-\d{4})$/,(m,a,b)=>String(+a+1).padStart(a.length,"0")+b);
- B.date=today();B.com="";B.sup=sup||"";
- B.l=ds.map(d=>{const o=S.s[d[0]],st=num(o.st)??0,m=num(o.m)??0,c=num(o.c)??0;return{id:pad(d[0]),q:String(Math.max(1,Math.ceil(c*(o.r==="t"?3:1)),Math.ceil(m-st))),p:o.p===""?"":String(o.p)}});
+ B.date=today();B.com="";B.sup=sup||"";B.type=$("cbt").value==="dv"?"dv":"bc";
+ B.l=ds.map(d=>{const o=S.s[d[0]],st=num(o.st)??0,m=num(o.m)??0,c=num(o.c)??0;return{id:pad(d[0]),q:String(Math.max(1,Math.ceil(m-st))),p:o.p===""?"":String(o.p)}});
  while(B.l.length<20)B.l.push({id:"",q:"",p:""});
  bEnsure(B.l.length);bfill();bcalc();bsave();
  $("cbm").hidden=true;view("b");
- $("bmsg").textContent="Bon "+B.no+" créé : "+ds.length+" article(s) en rupture ou à commander"+(sup?" pour "+sup:"")+". Ajustez les quantités.";
+ $("bmsg").textContent=(B.type==="dv"?"Demande de devis ":"Bon ")+B.no+" créé : "+ds.length+" article(s) en rupture ou à commander"+(sup?" pour "+sup:"")+". Ajustez les quantités.";
 }
 $("cbl").addEventListener("click",e=>{const b=e.target.closest("button");if(b)cbMake(+b.dataset.i)});
 $("cbx").addEventListener("click",()=>{$("cbm").hidden=true});
@@ -726,6 +737,7 @@ function mstate(){
  const cur=!$("v-stock").hidden?"s":!$("v-bc").hidden?"b":!$("v-qr").hidden?"q":"i";
  mbar.querySelectorAll("[data-tab]").forEach(b=>b.classList.toggle("chk",b.dataset.tab===cur));
  const rr=($("fb").querySelector("button.on")||{dataset:{r:""}}).dataset.r;
+ mbar.querySelectorAll("[data-doctype]").forEach(b=>b.classList.toggle("chk",b.dataset.doctype===(B.type==="dv"?"dv":"bc")));
  mbar.querySelectorAll("[data-imode]").forEach(b=>b.classList.toggle("chk",b.dataset.imode===imode));
  mbar.querySelectorAll("[data-irh]").forEach(b=>b.classList.toggle("chk",b.dataset.irh===irh));
  mbar.querySelector('[data-chk="inc"]').classList.toggle("chk",$("inc").checked);
@@ -743,6 +755,7 @@ mbar.addEventListener("click",e=>{
  if(it.dataset.imode){view("i");$(it.dataset.imode==="t"?"im1":"im2").click()}
  if(it.dataset.irh!==undefined){view("i");$("ifb").querySelector('[data-r="'+it.dataset.irh+'"]').click()}
  if(it.dataset.chk==="inc"){view("i");$("inc").click()}
+ if(it.dataset.doctype){view("b");B.type=it.dataset.doctype;btype();bsave()}
  if(it.dataset.cb){cbOpen()}
  if(it.dataset.xls){view(it.dataset.xls);({s:xlStock,i:xlInv,b:xlBon})[it.dataset.xls]()}
  if(it.dataset.rythme!==undefined){view("s");const rb=$("fb").querySelector('[data-r="'+it.dataset.rythme+'"]');if(rb)rb.click()}
@@ -864,31 +877,32 @@ function pdfBon(){
  const bm=t=>{$("bmsg").textContent=t};
  try{
   const doc=pdfNew("portrait",bm);if(!doc)return;
-  const L=14,R=196;let ht=0;const byr={},body=[];
+  const L=14,R=196,dv=B.type==="dv";let ht=0;const byr={},body=[];
   B.l.forEach(l=>{const d=D.find(x=>x[0]===pid(l.id)),q=dec(l.q),p=dec(l.p);if(!d&&q===null&&p===null)return;
    const t=q!==null&&p!==null?q*p:0;ht+=t;const r=d?S.s[d[0]].t:20;byr[r]=(byr[r]||0)+t;
-   body.push([d?pad(d[0]):String(l.id||""),d?d[1]:"",q===null?"":String(q),p===null?"":pf(p),t?pf(t):""])});
+   body.push([d?pad(d[0]):String(l.id||""),d?d[1]:"",q===null?"":String(q),dv||p===null?"":pf(p),dv||!t?"":pf(t)])});
   while(body.length<20)body.push(["","","","",""]);
   doc.setFillColor(169,200,238);doc.rect(L,12,92,34,"F");
   doc.setTextColor(20);doc.setFontSize(10);doc.setFont("helvetica","bold");doc.text("ALDI BRIE COMTE ROBERT SARL",L+46,19,{align:"center"});
   doc.setFont("helvetica","normal");doc.setFontSize(9);
   ["Parc d’Activité de la Goële","527, rue Clément Ader","77230 DAMMARTIN EN GOELE","T : +33 1 82 35 25 14","E : Assistants-vente-brie@aldi.fr"].forEach((t,i)=>doc.text(t,L+46,25+i*5,{align:"center"}));
-  doc.setLineWidth(0.3);doc.rect(122,12,74,8);doc.setFont("helvetica","bold");doc.text("BON DE COMMANDE",159,17.5,{align:"center"});doc.setFont("helvetica","normal");
-  [["CDE N° :",B.no],["FOURNISSEUR :",B.sup],["DATE :",B.date]].forEach((x,i)=>{const y=30+i*7;doc.text(x[0],122,y);doc.text(String(x[1]||""),R,y,{align:"right"});doc.setLineDashPattern([0.6,0.8],0);doc.line(122,y+1.5,R,y+1.5);doc.setLineDashPattern([],0)});
+  doc.setLineWidth(0.3);doc.rect(122,12,74,8);doc.setFont("helvetica","bold");doc.text(dv?"DEMANDE DE DEVIS":"BON DE COMMANDE",159,17.5,{align:"center"});doc.setFont("helvetica","normal");
+  [[dv?"DEVIS N° :":"CDE N° :",B.no],["FOURNISSEUR :",B.sup],["DATE :",B.date]].forEach((x,i)=>{const y=30+i*7;doc.text(x[0],122,y);doc.text(String(x[1]||""),R,y,{align:"right"});doc.setLineDashPattern([0.6,0.8],0);doc.line(122,y+1.5,R,y+1.5);doc.setLineDashPattern([],0)});
   doc.setFillColor(238,238,238);doc.rect(L,52,182,14,"F");doc.setFont("helvetica","bold");
   doc.text("Adresse de livraison (de 7h30 à 12h00)",105,58,{align:"center"});doc.text("Service RECEPTION - A l’attention de Alexandra et Fabrice",105,63,{align:"center"});
   doc.setFont("helvetica","normal");doc.setTextColor(31,56,100);
   ["SOCIETE GENERALE DE LOGISTIQUE","10, rue Clément Ader - ZA Les Hauts des Prés","77170 BRIE COMTE ROBERT"].forEach((t,i)=>doc.text(t,105,72+i*5,{align:"center"}));doc.setTextColor(20);
-  doc.autoTable({startY:86,theme:"grid",head:[["ID","DESIGNATION","QUANTITE","UNITAIRE H.T","TOTAL H.T"]],body,styles:{fontSize:8,cellPadding:1.2,minCellHeight:5.5,lineColor:[120,120,120],lineWidth:0.2,textColor:[20,20,20]},headStyles:{fillColor:[255,255,255],textColor:[20,20,20],fontStyle:"bold"},columnStyles:{0:{cellWidth:16},2:{halign:"right",cellWidth:22},3:{halign:"right",cellWidth:30},4:{halign:"right",cellWidth:30}},didParseCell:h=>{if(h.section==="head")h.cell.styles.halign="center"}});
+  doc.autoTable({startY:86,theme:"grid",head:[["ID","DESIGNATION","QUANTITE",dv?"PRIX UNITAIRE H.T PROPOSE":"UNITAIRE H.T",dv?"OBSERVATIONS":"TOTAL H.T"]],body,styles:{fontSize:8,cellPadding:1.2,minCellHeight:5.5,lineColor:[120,120,120],lineWidth:0.2,textColor:[20,20,20]},headStyles:{fillColor:[255,255,255],textColor:[20,20,20],fontStyle:"bold"},columnStyles:{0:{cellWidth:16},2:{halign:"right",cellWidth:22},3:{halign:"right",cellWidth:30},4:{halign:"right",cellWidth:30}},didParseCell:h=>{if(h.section==="head")h.cell.styles.halign="center"}});
   let y=doc.lastAutoTable.finalY+4;if(y>225){doc.addPage();y=20}
   doc.rect(L,y,100,26);doc.setFont("helvetica","bold");doc.text("Commentaire :",L+2,y+5);doc.setFont("helvetica","normal");doc.text(doc.splitTextToSize(B.com||"",94).slice(0,3),L+2,y+10);
   const rs=[5.5,10,20].filter(r=>byr[r]);let tva=0;rs.forEach(r=>{tva+=byr[r]*r/100});
   const T=[["TOTAL H.T",pf(ht)]];(rs.length?rs:[20]).forEach(r=>T.push(["T.V.A "+String(r).replace(".",",")+"%",rs.length?pf(byr[r]*r/100):""]));T.push(["TOTAL T.T.C",pf(ht+tva)]);
+  if(dv){T.length=0;doc.setFontSize(8);doc.text(doc.splitTextToSize("Merci de nous adresser votre meilleure offre de prix (prix unitaires HT, délai de livraison, franco de port) pour les articles ci-dessus.",64),128,y+5);doc.setFontSize(9)}
   T.forEach((x,i)=>{const yy=y+i*6.5;doc.setFont("helvetica",i===T.length-1?"bold":"normal");doc.text(x[0],128,yy+5);doc.text(x[1],R,yy+5,{align:"right"});doc.line(126,yy+7,R,yy+7)});
   let s=y+Math.max(32,T.length*6.5+6);if(s>250){doc.addPage();s=20}
   doc.setFillColor(238,238,238);doc.rect(L,s,91,40);doc.rect(L+91,s,91,40);doc.rect(L,s,91,6,"FD");doc.rect(L+91,s,91,6,"FD");
   doc.setFontSize(8);doc.setFont("helvetica","normal");doc.text("SIGNATURE RESPONSABLE",L+45.5,s+4,{align:"center"});doc.text("CACHET DE L’ENTREPRISE",L+136.5,s+4,{align:"center"});
-  pdfSave(doc,"bon-de-commande-"+String(B.no||"").replace(/[^\w-]+/g,"-")+".pdf",bm);
+  pdfSave(doc,(dv?"demande-de-devis-":"bon-de-commande-")+String(B.no||"").replace(/[^\w-]+/g,"-")+".pdf",bm);
  }catch(e){bm("Erreur PDF : "+(e&&e.message||e))}
 }
 $("pdfb").addEventListener("click",pdfBon);
