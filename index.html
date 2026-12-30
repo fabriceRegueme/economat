@@ -45,6 +45,7 @@ td select{background:var(--inb);padding:6px 4px}
 .mbi.chk::before{content:"✓";position:absolute;left:9px;color:var(--acc);font-weight:bold}
 .mbd hr{border:0;border-top:1px solid var(--bd);margin:4px 0}
 .mbl{padding:4px 14px;font-size:11px;color:var(--mut);text-transform:uppercase}
+.mfx{position:relative}.mfp{position:absolute;top:100%;left:0;z-index:30;background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:10px;box-shadow:0 6px 20px rgba(0,0,0,.18);display:flex;flex-direction:column;gap:8px;min-width:180px;margin-top:4px}.mfp[hidden]{display:none}.mfp label{display:flex;gap:8px;align-items:center;cursor:pointer}.mfp input{width:auto;min-width:0}
 .rcs td{background:var(--bg);font-weight:bold}.rct td{font-weight:bold;background:rgba(120,130,150,.14)}
 @page rc{size:A4 portrait;margin:10mm}#v-rc{page:rc}
 .dvn{display:none;margin:8px 0;font-size:12px}body.dv .dvn{display:block}
@@ -212,7 +213,7 @@ body.locked main>:not(#lock){display:none}body:not(.locked) #lock{display:none}#
 <input type="search" id="q" placeholder="Rechercher un article…">
 <label class="note" style="display:none"></label>
 <select id="fs"><option value="">Tous les fournisseurs</option></select><select id="fc"><option value="">Toutes les catégories</option><option>Bureautique</option><option>Réserve</option><option>Bake off</option></select>
-<select id="ss"><option value="">Tous les statuts</option><option value="AC">À commander</option><option value="RU">Rupture</option><option value="OK">OK</option><option value="NA">Sans seuil</option></select>
+<input type="hidden" id="ss" value=""><span class="mfx" id="ssw"><button class="tab" id="ssb">Statut : Tous ▾</button><div class="mfp" id="ssp" hidden><label><input type="checkbox" value="RU"> Rupture</label><label><input type="checkbox" value="AC"> À commander</label><label><input type="checkbox" value="OK"> OK</label><label><input type="checkbox" value="NA"> Sans seuil</label><a href="#" id="ssc" style="font-size:12px;color:var(--acc)">Tout effacer</a></div></span>
 <select id="fr" hidden><option value="">Tous les rythmes</option><option value="m">Mensuel</option><option value="t">Trimestriel</option></select><span id="fb" style="display:flex;gap:4px"><button class="tab on" data-r="">Tous</button><button class="tab" data-r="m">Mensuel</button><button class="tab" data-r="t">Trimestriel</button></span><button class="tab" id="pdfs">Exporter en PDF</button><button class="tab" id="bhm">Masquer prix et TVA</button><button class="tab on" id="brf">Référence : Oui</button>
 </div>
 <div class="wrap"><table><thead><tr>
@@ -292,7 +293,10 @@ body.locked main>:not(#lock){display:none}body:not(.locked) #lock{display:none}#
 </div></div>
 <div class="note noprint" id="vf" style="text-align:right;margin-top:16px"></div>
 <div id="rvm" class="noprint" hidden style="position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:55;overflow:auto"><div class="card" style="max-width:780px;margin:6vh auto;display:flex;flex-direction:column;gap:8px">
-<h2>Réception du bon de commande</h2><div class="note" id="rvt" style="margin:0"></div>
+<h2>Réception du bon de commande</h2>
+<label class="note" style="margin:0">N° de commande à réceptionner <input id="rvno" list="rvdl" style="width:100%" placeholder="ex. BRIE 000021-2026" autocomplete="off"></label><datalist id="rvdl"></datalist>
+<label class="note" style="margin:0">N° de bon de livraison du fournisseur (facultatif) <input id="rvbl" style="width:100%"></label>
+<div class="note" id="rvt" style="margin:0"></div>
 <div class="wrap" style="max-height:48vh;overflow:auto"><table style="min-width:600px"><thead><tr><th>ID</th><th>Désignation</th><th class="n">Commandé</th><th class="n">Reçu</th><th class="n">Stock : actuel → après</th></tr></thead><tbody id="rvl"></tbody></table></div>
 <label class="note" id="rvfl" style="margin:0;align-items:center;gap:6px;display:none"><input type="checkbox" id="rvfc"> Réceptionner à nouveau (ce bon a déjà été réceptionné)</label>
 <div class="bar" style="margin:0"><button id="rvo">Valider la réception et ajouter au stock</button><button class="tab" id="rvall">Tout reçu</button><button class="tab" id="rvnone">Rien reçu</button><button class="tab" id="rvx">Annuler</button></div>
@@ -484,7 +488,7 @@ function kpi(){
 }
 function filt1(id){
  const {tr,d}=rows[id],q=$("q").value.toLowerCase(),f=$("fs").value,s=$("ss").value,rr=$("fr").value,cc=$("fc").value;
- tr.style.display=(!q||d[1].toLowerCase().includes(q))&&(!f||d[3]===f)&&(!s||tr.dataset.st===s)&&(!rr||S.s[id].r===rr)&&(!cc||cat(id)===cc)?"":"none";
+ tr.style.display=(!q||d[1].toLowerCase().includes(q))&&(!f||d[3]===f)&&(!s||s.split(",").includes(tr.dataset.st))&&(!rr||S.s[id].r===rr)&&(!cc||cat(id)===cc)?"":"none";
 }
 ["q","fs","fc","ss","fr"].forEach(i=>$(i).addEventListener("input",()=>{D.forEach(d=>filt1(d[0]));kpi()}));
 function logs(){
@@ -859,38 +863,59 @@ function xlRc(){
 }
 /* ---- Réception du bon de commande : ajout au stock ---- */
 function rvToast(t){const b=$("plk");b.innerHTML=t+'<br><a href="#" id="plx">Fermer</a>';b.hidden=false;$("plx").onclick=ev=>{ev.preventDefault();b.hidden=true}}
-function rvLines(){return B.l.map(l=>({prod:D.find(d=>d[0]===pid(l.id)),q:dec(l.q)})).filter(x=>x.prod&&x.q!==null&&x.q>0)}
+let rvd=null;
+function rvFind(no){
+ const n=String(no||"").trim().toLowerCase();if(!n)return null;
+ if((B.no||"").trim().toLowerCase()===n)return{src:"B",no:B.no,sup:B.sup,type:B.type,l:B.l,recu:B.recu||""};
+ const e=BH.find(x=>(x.no||"").trim().toLowerCase()===n);
+ return e?{src:"H",uid:e.uid,no:e.no,sup:e.sup,type:e.type,l:e.l,recu:e.recu||""}:null;
+}
+function rvLines(doc){return doc.l.map(l=>({prod:D.find(d=>d[0]===pid(l.id)),q:dec(l.q)})).filter(x=>x.prod&&x.q!==null&&x.q>0)}
 function rvUpd(){
- $("rvl").querySelectorAll("tr").forEach(tr=>{const i=tr.querySelector("input"),id=+i.dataset.id,st=num(S.s[id].st)??0,r=num(i.value)??0;tr.querySelector(".rva").textContent=st+" → "+(st+Math.max(0,r))});
+ $("rvl").querySelectorAll("tr").forEach(tr=>{const i=tr.querySelector("input");if(!i)return;const id=+i.dataset.id,st=num(S.s[id].st)??0,r=num(i.value)??0;tr.querySelector(".rva").textContent=st+" → "+(st+Math.max(0,r))});
+}
+function rvShow(){
+ const doc=rvFind($("rvno").value);rvd=doc;$("rvl").innerHTML="";$("rvfl").style.display="none";$("rvmsg").textContent="";
+ if(!doc){$("rvt").textContent="Aucun bon trouvé avec ce numéro. Saisissez-le ou choisissez-le dans la liste proposée.";return}
+ if(doc.type==="dv"){$("rvt").textContent="Ce document est une demande de devis : elle ne se réceptionne pas.";return}
+ const ls=rvLines(doc);
+ if(!ls.length){$("rvt").textContent="Bon "+doc.no+" : aucune ligne avec un article et une quantité.";return}
+ $("rvt").textContent="Bon "+doc.no+(doc.sup?" – "+doc.sup:"")+" : indiquez les quantités effectivement reçues (0 = non reçu). Elles seront ajoutées au stock et enregistrées dans les mouvements."+(doc.recu?" ⚠ Ce bon a déjà été réceptionné le "+doc.recu+".":"");
+ $("rvl").innerHTML=ls.map(x=>`<tr><td>${pad(x.prod[0])}</td><td>${escH(x.prod[1])}</td><td class="n">${x.q}</td><td class="n"><input type="number" min="0" step="any" value="${x.q}" data-id="${x.prod[0]}" data-q="${x.q}"></td><td class="n rva"></td></tr>`).join("");
+ $("rvfl").style.display=doc.recu?"flex":"none";$("rvfc").checked=false;rvUpd();
 }
 function rvOpen(){
- if(B.type==="dv"){rvToast("<b>Une demande de devis ne se réceptionne pas.</b><br>Passez le document en « Bon de commande » pour valider une réception.");return}
- const ls=rvLines();
- if(!ls.length){rvToast("<b>Aucune ligne à réceptionner.</b><br>Le bon doit contenir des articles avec une quantité.");return}
- $("rvt").textContent="Bon "+(B.no||"")+(B.sup?" – "+B.sup:"")+" : indiquez les quantités effectivement reçues (0 = non reçu). Elles seront ajoutées au stock et enregistrées dans les mouvements."+(B.recu?" ⚠ Ce bon a déjà été réceptionné le "+B.recu+".":"");
- $("rvl").innerHTML=ls.map(x=>`<tr><td>${pad(x.prod[0])}</td><td>${escH(x.prod[1])}</td><td class="n">${x.q}</td><td class="n"><input type="number" min="0" step="any" value="${x.q}" data-id="${x.prod[0]}" data-q="${x.q}"></td><td class="n rva"></td></tr>`).join("");
- $("rvfl").style.display=B.recu?"flex":"none";$("rvfc").checked=false;$("rvmsg").textContent="";
- rvUpd();$("rvm").hidden=false;
+ const q=s=>escH(s||"").replace(/"/g,"&quot;"),seen=new Set(),opts=[];
+ [{no:B.no,sup:B.sup,recu:B.recu,type:B.type}].concat(BH).forEach(e=>{const k=(e.no||"").trim();if(!k||seen.has(k)||e.type==="dv")return;seen.add(k);opts.push(`<option value="${q(e.no)}" label="${q((e.sup||"tous fournisseurs")+" – "+(e.recu?"réceptionné":"en attente"))}">`)});
+ $("rvdl").innerHTML=opts.slice(0,200).join("");
+ $("rvno").value=B.no||"";$("rvbl").value="";rvShow();$("rvm").hidden=false;
 }
+$("rvno").addEventListener("input",rvShow);
 $("rvl").addEventListener("input",rvUpd);
 $("rvall").addEventListener("click",()=>{$("rvl").querySelectorAll("input").forEach(i=>i.value=i.dataset.q);rvUpd()});
 $("rvnone").addEventListener("click",()=>{$("rvl").querySelectorAll("input").forEach(i=>i.value=0);rvUpd()});
 $("rvx").addEventListener("click",()=>{$("rvm").hidden=true});
 $("rvm").addEventListener("click",e=>{if(e.target===$("rvm"))$("rvm").hidden=true});
 $("rvo").addEventListener("click",()=>{
- if(B.recu&&!$("rvfc").checked){$("rvmsg").textContent="Ce bon est déjà réceptionné : cochez « Réceptionner à nouveau » pour confirmer.";return}
- const d0=new Date().toLocaleDateString("fr-FR"),lab=(d0+" réception "+(B.no||"")).replace(/[<>&"']/g,"").slice(0,60);
+ const doc=rvd;
+ if(!doc||doc.type==="dv"||!$("rvl").querySelector("input")){$("rvmsg").textContent="Saisissez ou choisissez le n° d’un bon de commande à réceptionner.";return}
+ if(doc.recu&&!$("rvfc").checked){$("rvmsg").textContent="Ce bon est déjà réceptionné : cochez « Réceptionner à nouveau » pour confirmer.";return}
+ const d0=new Date().toLocaleDateString("fr-FR"),bl=$("rvbl").value.trim(),lab=(d0+" réception "+(doc.no||"")+(bl?" BL "+bl:"")).replace(/[<>&"']/g,"").slice(0,70);
  let n=0,tot=0;
  $("rvl").querySelectorAll("input").forEach(i=>{const q=num(i.value),id=+i.dataset.id;if(q===null||q<=0)return;
   const o=S.s[id];o.st=(num(o.st)??0)+q;rows[id].tr.querySelector('[data-k="st"]').value=o.st;S.log.unshift({t:lab,id,q});calc(id);n++;tot+=q});
  if(!n){$("rvmsg").textContent="Aucune quantité reçue saisie : rien à ajouter au stock.";return}
- B.recu=d0;bsave();kpi();logs();save();btype();$("rvm").hidden=true;
- rvToast("<b>Réception validée</b><br>"+n+" article(s), "+tot+" unité(s) ajoutée(s) au stock.<br>Mouvements enregistrés : « "+lab+" ».");
+ if(doc.src==="B"){B.recu=d0;bsave()}
+ else{const e=BH.find(x=>x.uid===doc.uid);if(e){e.recu=d0;bhSave()}if(B.uid&&B.uid===doc.uid){B.recu=d0;bsave()}}
+ kpi();logs();save();btype();if(!$("v-bh").hidden)bhRender();$("rvm").hidden=true;
+ rvToast("<b>Réception validée</b><br>Bon "+escH(doc.no)+" : "+n+" article(s), "+tot+" unité(s) ajoutée(s) au stock.<br>Mouvements enregistrés : « "+escH(lab)+" ».");
 });
 /* ---- Version ---- */
-const APP_VERSION="1.0.3",APP_DATE="2026-12-29";
+const APP_VERSION="1.0.5",APP_DATE="2026-12-29";
 /* À chaque modification : augmenter APP_VERSION / APP_DATE et ajouter une ligne EN TÊTE de CHANGELOG. */
 const CHANGELOG=[
+ ["1.0.5","2026-12-29","Filtre de statut du tableau de stock à choix multiples (par exemple Rupture + À commander)."],
+ ["1.0.4","2026-12-29","Réception : champ « N° de commande à réceptionner » (liste des bons de l’historique) pour valider la réception de n’importe quel bon, et champ facultatif « N° de bon de livraison » enregistré dans les mouvements."],
  ["1.0.3","2026-12-29","Colonne Stock du tableau de stock en orange pastel (#FAE0C6), même intensité que le vert des autres champs."],
  ["1.0.2","2026-12-29","Création d’un bon possible même avec du stock : choix « tous les articles du fournisseur » ou « bon vide » dans la fenêtre de création."],
  ["1.0.1","2026-12-29","Historique des bons : chaque bon de commande ou devis rempli est conservé automatiquement (menu Fichier ou Affichage). Possibilité de le rouvrir, le dupliquer ou le supprimer ; inclus dans l’export et l’import des données."],
@@ -942,6 +967,16 @@ $("bhb").addEventListener("click",e=>{
  bEnsure(B.l.length);bfill();bcalc();bsave();view("b");
  $("bmsg").textContent=(dup?"Document dupliqué : ":"Document ouvert : ")+B.no;
 });
+/* ---- Filtre de statut à choix multiples ---- */
+function ssUpd(){
+ const v=[...$("ssp").querySelectorAll("input:checked")].map(i=>i.value),nm={RU:"Rupture",AC:"À commander",OK:"OK",NA:"Sans seuil"};
+ $("ss").value=v.join(",");$("ssb").textContent="Statut : "+(v.length?v.map(x=>nm[x]).join(" + "):"Tous")+" ▾";
+ $("ss").dispatchEvent(new Event("input"));
+}
+$("ssb").addEventListener("click",e=>{e.stopPropagation();$("ssp").hidden=!$("ssp").hidden});
+$("ssp").addEventListener("input",ssUpd);
+$("ssc").addEventListener("click",e=>{e.preventDefault();$("ssp").querySelectorAll("input").forEach(i=>i.checked=false);ssUpd()});
+document.addEventListener("click",e=>{if(!e.target.closest("#ssw"))$("ssp").hidden=true});
 /* ---- Barre de menus ---- */
 const mbar=$("menubar");
 let printed=false;window.addEventListener("beforeprint",()=>{printed=true});
